@@ -24,7 +24,6 @@
             --accent-text: #5aa9fa;
             --danger-color: #ff8a8a;
             --ok-color: #6fd6a8;
-            --lamp: #f0a63a;
             --btn-text: #ffffff;
             --scroll-track: #1b1b1b;
             --scroll-thumb: #5a5a5a;
@@ -56,7 +55,6 @@
             --accent-text: #0d66d0;
             --danger-color: #c9252d;
             --ok-color: #268e6c;
-            --lamp: #e68619;
             --scroll-track: #e9e9e9;
             --scroll-thumb: #a8a8a8;
             --ribbon-bg: #e1e1e1;
@@ -214,7 +212,6 @@
         .modal-content.fill-height > * { flex-shrink: 0; }
         .modal-content.fill-height > .modal-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 12px 0 20px; background: var(--container-bg); z-index: 1; }
         .modal-content h2 { margin: -20px -20px 16px; padding: 10px 20px; font-size: 14px; font-weight: 700; background: var(--ribbon-bg); border-bottom: 1px solid var(--border-color); border-radius: var(--radius-l) var(--radius-l) 0 0; display: flex; align-items: center; gap: 8px; }
-        .modal-content h2::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--lamp); flex-shrink: 0; }
         .modal-content label { margin-top: 10px; display: block; font-size: 13px; font-weight: bold; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
         .modal-actions button {
@@ -350,8 +347,7 @@
             font-weight: 700; font-size: 14px; border-right: 1px solid var(--ribbon-border); gap: 8px; white-space: nowrap;
             color: var(--text-main); letter-spacing: 0.02em; flex-shrink: 0;
         }
-        @media (max-width: 1540px) { .ribbon-brand { padding: 6px 10px; } .brand-name { display: none; } }
-        .brand-lamp { width: 12px; height: 12px; border-radius: 2px; background: var(--lamp); flex-shrink: 0; }
+        @media (max-width: 1540px) { .ribbon-brand { display: none; } }
         .ribbon-content { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 15px; padding: 6px 10px 4px 10px; }
         .ribbon-content::-webkit-scrollbar { height: 6px; }
         .ribbon-content::-webkit-scrollbar-track { background: transparent; }
@@ -421,7 +417,7 @@
 <body>
 <div class="container" id="app-container">
     <div class="ribbon">
-        <div class="ribbon-brand" title="画像並び替え"><span class="brand-lamp"></span><span class="brand-name">画像並び替え</span></div>
+        <div class="ribbon-brand">画像並び替え</div>
         <div class="ribbon-content" id="ribbon-content">
             <!-- グループ1: 出力・保存 -->
             <div class="ribbon-group">
