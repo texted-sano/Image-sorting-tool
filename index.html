@@ -189,6 +189,8 @@
             width: calc(100vw - var(--modal-gap) * 2); max-height: calc(100vh - var(--modal-gap) * 2); overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); color: var(--text-main);
         }
         .modal-content.fill-height { height: calc(100vh - var(--modal-gap) * 2); display: flex; flex-direction: column; }
+        .modal-content.fill-height > * { flex-shrink: 0; }
+        .modal-content.fill-height > .modal-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 12px 0 20px; background: var(--container-bg); z-index: 1; }
         .modal-content h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
         .modal-content label { margin-top: 10px; display: block; font-size: 13px; font-weight: bold; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
@@ -198,8 +200,7 @@
         }
 
         /* --- 連続EPUB保存 --- */
-        .batch-epub-content { overflow: hidden; }
-        .batch-epub-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        .batch-epub-body { display: flex; flex-direction: column; flex: 1 0 auto; }
         .batch-settings { flex-shrink: 0; }
         .batch-settings fieldset { border: 1px solid var(--border-color); border-radius: 6px; margin: 0 0 10px; padding: 6px 10px 10px; }
         .batch-settings legend { font-size: 12px; font-weight: bold; color: var(--text-sub); padding: 0 4px; }
@@ -213,13 +214,23 @@
         .batch-pdf-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; }
         .batch-grid.part { grid-template-columns: 1.2fr 0.9fr 0.7fr 1fr; }
         .batch-note { font-size: 11px; color: var(--text-sub); margin: 6px 0 0; line-height: 1.5; }
-        .batch-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+        .batch-main { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
         .batch-drop-zone { border: 2px dashed var(--border-color); border-radius: 6px; padding: 12px; text-align: center; color: var(--text-sub); font-size: 13px; }
         .batch-drop-zone.dragover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.1); }
         .batch-drop-zone button { margin-top: 8px; padding: 5px 12px; font-size: 12px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+        /* --- 下向きドロップダウン --- */
+        .dropdown-select-btn { display: flex; align-items: center; gap: 4px; width: 100%; height: 24px; padding: 3px 6px; box-sizing: border-box; font-size: 11px; border-radius: 3px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; user-select: none; }
+        .dropdown-select-btn:hover, .dropdown-select-btn:focus { outline: none; border-color: var(--primary-color); }
+        .dropdown-select-btn.disabled { opacity: 0.5; pointer-events: none; }
+        .dropdown-select-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dropdown-select-btn::after { content: '▾'; color: var(--text-sub); }
+        .dropdown-select-menu { position: fixed; display: none; z-index: 30000; background: var(--container-bg); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,0.5); padding: 4px 0; overflow-y: auto; }
+        .dropdown-select-item { padding: 6px 14px; font-size: 12px; color: var(--text-main); white-space: nowrap; cursor: pointer; }
+        .dropdown-select-item:hover { background: rgba(74, 144, 226, 0.2); }
+        .dropdown-select-item.selected { color: var(--primary-color); font-weight: bold; }
+
         /* --- EPUB変更点確認 --- */
-        .review-content { overflow: hidden; }
-        .review-result { flex: 1; overflow-y: auto; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+        .review-result { flex: 1 0 auto; margin-top: 10px; font-size: 13px; line-height: 1.6; }
         .review-book { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; }
         .review-book > h3 { margin: 4px 0 8px; font-size: 15px; word-break: break-all; }
         .review-file { border-top: 1px dashed var(--border-color); padding: 6px 0; }
@@ -230,20 +241,18 @@
         .review-badge.warn { border-color: #dc3545; color: #dc3545; }
         .review-value { color: var(--primary-color); font-weight: bold; white-space: pre-wrap; word-break: break-all; }
         .review-note { color: var(--text-sub); font-size: 12px; }
-        .review-rows { list-style: none; margin: 0; padding: 0; }
-        .review-row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-top: 1px dashed var(--border-color); cursor: default; }
-        .review-row.done { cursor: pointer; }
-        .review-row.done:hover { background: rgba(74, 144, 226, 0.12); }
-        .review-row-name { flex: 1; font-family: monospace; word-break: break-all; }
-        .review-row.done .review-row-name { color: var(--primary-color); text-decoration: underline; }
-        .review-row-status { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
-        .review-row.done .review-row-status { color: #28a745; }
-        .review-book > h3 .review-badge.done { border-color: #28a745; color: #28a745; }
+        .review-book-head { display: flex; align-items: center; gap: 4px; margin: 4px 0; font-size: 15px; cursor: pointer; user-select: none; word-break: break-all; }
+        .review-book-head:hover .review-book-name { color: var(--primary-color); text-decoration: underline; }
+        .review-book-head::before { content: '▶'; font-size: 11px; width: 16px; color: var(--text-sub); flex-shrink: 0; }
+        .review-book.open > .review-book-head::before { content: '▼'; }
+        .review-book-body { display: none; margin-top: 6px; }
+        .review-book.open > .review-book-body { display: block; }
+        .review-book-head .review-badge.done { border-color: #28a745; color: #28a745; }
         .review-simple .review-book ul { margin: 0; padding-left: 22px; }
         .review-diff { font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
         .review-diff.add { color: #28a745; }
         .review-diff.del { color: #dc3545; }
-        .batch-preview-wrap { flex: 1; overflow: auto; border: 1px solid var(--border-color); border-radius: 4px; }
+        .batch-preview-wrap { flex: 1 0 auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 4px; }
         .batch-preview { width: 100%; border-collapse: collapse; font-size: 12px; }
         .batch-preview th { position: sticky; top: 0; z-index: 1; background: var(--input-bg); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
         .batch-preview th.after { color: var(--primary-color); }
@@ -737,17 +746,6 @@
     </div>
 </div>
 
-<!-- EPUB変更点の詳細表示用モーダル -->
-<div id="epub-review-detail-modal" class="modal-overlay">
-    <div class="modal-content fill-height">
-        <h2 id="epub-review-detail-title"></h2>
-        <div id="epub-review-detail-body" class="review-result"></div>
-        <div class="modal-actions">
-            <button id="epub-review-detail-btn-close" style="background: #6c757d;">閉じる</button>
-        </div>
-    </div>
-</div>
-
 <!-- 自動並び替え用モーダル -->
 <div id="auto-sort-modal" class="modal-overlay">
     <div class="modal-content">
@@ -796,7 +794,7 @@
 <div id="manual-modal" class="modal-overlay">
     <div class="modal-content fill-height">
         <h2>使い方と仕様マニュアル</h2>
-        <div style="overflow-y: auto; padding-right: 15px; font-size: 14px; line-height: 1.7; flex: 1;">
+        <div style="padding-right: 15px; font-size: 14px; line-height: 1.7; flex: 1 0 auto;">
 
             <h3 style="margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">1. 画像の読み込み仕様</h3>
             <p>画面中央をクリック、またはファイル/フォルダをドラッグ＆ドロップして画像を読み込みます。</p>
@@ -839,7 +837,7 @@
                 <li><b>PDFの一括出力:</b> 各ファイルの名前は読み込んだフォルダ名になります（フォルダ名がない場合は「出力ファイル名」）。保存先に「タイトル_サブタイトル_PDF_YYMMDD提出分」フォルダを作り、その中の「PDF」に1ページずつのPDF、「サムネイル」にサムネイル一覧PDF、「並び替え」に並び順テキストと設定(.json)を振り分けて保存します。何を出力するかはチェックボックスで選べます（既定では設定(.json)以外を出力）。「フォルダを作成する」をオフにすると、チェックした各ファイルをそのままダウンロードフォルダに保存します（従来の動作）。タイトル・サブタイトルは前回この画面で入力した値が初期値になり、日付は当日です（どちらも出力前に変更可能）。FirefoxやSafariでは同じ構成のZIPファイルになります。</li>
                 <li><b>EPUB形式で保存:</b> 固定レイアウトのEPUB3形式で出力します。右開き/左開きの設定はメタデータに書き込まれ、リーダーアプリでの見開き表示に反映されます。作品名と読みは「タイトル」「サブタイトル」「Part（語・番号・桁数・後の文字）」に分けて入力します。区切りは境目ごとに選べます（①タイトルとサブタイトルの間、②Partの前、③Partの語と番号の間。例: 「Part」＋③「.」＋番号 → Part.3）。番号が空欄ならPartは付きません。組み立てた作品名は入力欄の下で確認できます。</li>
                 <li><b>PDFの連続一括出力:</b> 「EPUB形式で連続保存」と同じ画面で、複数のフォルダをまとめてPDF化します。提出用フォルダ「タイトル_サブタイトル_PDF_YYMMDD提出分」を1つ作り、その中の「PDF」「サムネイル」「並び替え」に全冊分のファイルを振り分けて保存します。ファイル名は、タイトルとサブタイトルが空欄ならフォルダ名、指定した場合は一覧の順に番号を振った名前（例: タイトル_サブ_Part.3.pdf）になります。空の一覧にフォルダを追加すると、先頭のフォルダ名を区切りで分割して、提出用フォルダとファイル名の各欄に自動で入力します（分割できない名前の場合は入力しません）。綴じ方向・画像サイズ調整・縮小率・サムネイルの表示サイズはメイン画面の設定を使います。</li>
-                <li><b>EPUBの変更点を確認:</b> 「実行」で開く画面にEPUBファイルをドロップすると、ツールのテンプレート（epub-templates.js）と中身を比べ、まず全EPUBの中身をファイルごとに一覧表示し、各行に「読み込み中...」→「✓ 完了」と判定（テンプレートと一致／指定値あり／テンプレートと異なる）を表示します。ファイル名をクリックすると、変わっている箇所の詳細が別画面で開きます。作品名・読み・著者名・出版社・ファイルID・更新日時・綴じ方向・目次など、書き出し時に指定した値が並びます。「簡易一覧表示」では、書き出し時に指定した項目だけを全EPUB分まとめて箇条書きにし、スクロールだけで全体を確認できます。各ページのXHTMLはまとめて、ページのタイトルとサイズを表示します。テンプレートの形から外れているファイルは、追加・変更された行と消えた行を表示します。画像の中身は比較しません。</li>
+                <li><b>EPUBの変更点を確認:</b> 「実行」で開く画面にEPUBファイルをドロップすると、ツールのテンプレート（epub-templates.js）と中身を比べ、まずドロップしたEPUBを1冊1行で一覧表示し、各行に「読み込み中...」→「✓ 完了」と表示します。最初は折りたたまれており、ファイル名をクリックすると中身のファイルごとの結果（テンプレートと一致／指定値あり／テンプレートと異なる）がすべて展開され、もう一度クリックすると折りたたみます。作品名・読み・著者名・出版社・ファイルID・更新日時・綴じ方向・目次など、書き出し時に指定した値が並びます。「簡易一覧表示」では、書き出し時に指定した項目だけを全EPUB分まとめて箇条書きにし、スクロールだけで全体を確認できます。各ページのXHTMLはまとめて、ページのタイトルとサイズを表示します。テンプレートの形から外れているファイルは、追加・変更された行と消えた行を表示します。画像の中身は比較しません。</li>
                 <li><b>EPUB形式で連続保存:</b> 専用画面に複数のフォルダをまとめてドロップすると、名前順に並べて一覧表示します（行のドラッグまたは↑↓で並べ替え可能）。作品名は「タイトル」「サブタイトル」「Part」に分けて入力し、境目ごとの区切り（①②③）を選べます（読みも同様）。Part番号は開始番号から1冊ごとに増え、ファイルIDは1冊目の末尾の数字を1ずつ増やします。変更後の作品名・読み・ID・出力ファイル名を一覧で確認してから実行し、保存先フォルダを1回選ぶと全冊を書き出します。綴じ方向と画像サイズ調整はメイン画面の設定を使います。</li>
             </ul>
 
@@ -864,7 +862,7 @@
                 <option value="date-asc">変更日時が古い順</option>
             </select>
         </div>
-        <div id="restore-list" style="flex: 1; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); padding: 0;"></div>
+        <div id="restore-list" style="flex: 1 0 auto; overflow-x: hidden; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); padding: 0;"></div>
         <div class="modal-actions" style="margin-top: 15px;">
             <button id="restore-btn-close" style="background: #6c757d;">閉じる</button>
             <button id="btn-delete-selected-cache" style="background: var(--danger-color); color: #fff;" disabled>選択をクリア</button>
@@ -979,13 +977,13 @@ document.addEventListener('DOMContentLoaded', () => {
         batchHeadings: { epub: 'EPUB形式で連続保存', pdf: 'PDFの連続一括出力' }, batchStartLabels: { epub: '連続保存を開始', pdf: '保存先を選んで出力' }, msgBatchFailed: '{count}冊は保存できませんでした:\n{list}', msgBatchOrderApplied: '保存済みの並び順を適用', msgBatchReady: '{count}冊を出力します。',
         reviewLabels: { title: '作品名', titleRuby: '作品名（読み）', author: '著者名', authorRuby: '著者名（読み）', publisher: '出版社', publisherRuby: '出版社（読み）', bookId: 'ファイルID', modifiedDate: '更新日時', coverW: '表紙の幅', coverH: '表紙の高さ', manifestImage: '画像の登録', manifestXhtml: 'ページの登録', direction: '綴じ方向', spineStr: 'ページ順', navList: '目次', navPoints: '目次', w: '幅', h: '高さ', href: '画像ファイル' },
         reviewRubyOf: { titleRuby: 'title', authorRuby: 'author', publisherRuby: 'publisher' }, reviewDirections: { rtl: '右開き（見開き）', ltr: '左開き（見開き）', default: '単ページ' },
-        reviewMaxDiffLines: 100, reviewBlockKeys: ['manifestImage', 'manifestXhtml', 'spineStr', 'navList', 'navPoints'], reviewTimeZone: 'Asia/Tokyo',
+        reviewMaxDiffLines: 100, dropdownGapPx: 2, reviewBlockKeys: ['manifestImage', 'manifestXhtml', 'spineStr', 'navList', 'navPoints'], reviewTimeZone: 'Asia/Tokyo',
         msgReviewSame: 'テンプレートと一致', msgReviewChanged: '指定値あり', msgReviewDiff: 'テンプレートと異なる', msgReviewMissing: 'ファイルが見つかりません', msgReviewExtra: 'テンプレートにないファイル',
         msgReviewNoChange: '変更点はありません（テンプレートそのままです）。', msgReviewEmpty: '（空欄）', msgReviewRubySame: '読みが未入力の可能性（{label}と同じ値）', msgReviewLocalTime: '日本時間 {time}',
         msgReviewCount: '{count}件', msgReviewPages: '{count}ページ', msgReviewPagesHeading: 'item/xhtml/*.xhtml（各ページ）', msgReviewImagesHeading: 'item/image/（画像）', msgReviewImageCount: '画像ファイル {count}件（内容は比較しません）',
         msgReviewSizes: 'ページサイズ', msgReviewSizeItem: '{w} × {h}（{count}ページ）', msgReviewPageTitle: 'ページのタイトル', msgReviewNcxMismatch: '目次がnavigation-documents.xhtmlと一致しません',
         msgReviewLineAdd: '追加・変更された行（{line}行目）', msgReviewLineDel: 'テンプレートから消えた行', msgReviewMoreLines: '…ほか{count}行', msgReviewLineEnding: '改行コードまたはBOMがテンプレートと異なります',
-        msgReviewLoading: '読み込み中...', msgReviewRowDone: '✓ 完了', msgReviewBookDone: '✓ 完了（{count}ファイル）', msgReviewSimpleOn: '簡易一覧表示', msgReviewSimpleOff: '詳細一覧に戻る', msgReviewWarnFiles: 'テンプレートと異なるファイル', msgReviewSimpleEmpty: 'EPUBをドロップすると、書き出し時に指定した項目をここに一覧表示します。',
+        msgReviewLoading: '読み込み中...', msgReviewBookDone: '✓ 完了（{count}ファイル）', msgReviewBookWarn: 'テンプレートと異なる: {count}件', msgReviewSimpleOn: '簡易一覧表示', msgReviewSimpleOff: '詳細一覧に戻る', msgReviewWarnFiles: 'テンプレートと異なるファイル', msgReviewSimpleEmpty: 'EPUBをドロップすると、書き出し時に指定した項目をここに一覧表示します。',
         reviewSimpleKeys: ['title', 'titleRuby', 'author', 'authorRuby', 'publisher', 'publisherRuby', 'bookId', 'modifiedDate', 'direction'], msgReviewFailed: '読み込みに失敗しました: {message}', msgReviewNotEpub: 'EPUBファイル（.epub）をドロップしてください。'
     };
 
@@ -1025,6 +1023,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    class DropdownSelect {
+        constructor(select) {
+            this.select = select;
+            this.button = document.createElement('div'); this.button.className = 'dropdown-select-btn'; this.button.tabIndex = 0; this.button.title = select.title;
+            this.label = document.createElement('span'); this.label.className = 'dropdown-select-label'; this.button.appendChild(this.label);
+            this.menu = document.createElement('div'); this.menu.className = 'dropdown-select-menu'; document.body.appendChild(this.menu);
+            this.items = Array.from(select.options).map(opt => { const item = document.createElement('div'); item.className = 'dropdown-select-item'; item.textContent = opt.text; item.dataset.value = opt.value; this.menu.appendChild(item); return item; });
+            select.style.display = 'none'; select.after(this.button);
+            this.handlers = [
+                [this.button, 'click', () => this.toggle()],
+                [this.button, 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); this.open(); } }],
+                [this.menu, 'click', (e) => { const item = e.target.closest('.dropdown-select-item'); if (item) this.choose(item.dataset.value); }],
+                [select, 'change', () => this.sync()],
+                [document, 'mousedown', (e) => { if (!this.menu.contains(e.target) && !this.button.contains(e.target)) this.close(); }],
+                [document, 'keydown', (e) => { if (e.key === 'Escape') this.close(); }],
+                [window, 'resize', () => this.close()]
+            ];
+            this.handlers.forEach(([el, type, fn]) => el.addEventListener(type, fn));
+            this.observer = new MutationObserver(() => this.sync()); this.observer.observe(select, { attributes: true, attributeFilter: ['disabled'] });
+            this.sync();
+        }
+        sync() {
+            const opt = this.select.options[this.select.selectedIndex]; this.label.textContent = opt ? opt.text : '';
+            this.button.classList.toggle('disabled', this.select.disabled); if (this.select.disabled) this.close();
+            this.items.forEach(item => item.classList.toggle('selected', item.dataset.value === this.select.value));
+        }
+        isOpen() { return this.menu.style.display === 'block'; }
+        toggle() { if (this.isOpen()) this.close(); else this.open(); }
+        open() {
+            if (this.select.disabled) return; const r = this.button.getBoundingClientRect(); const gap = USER_SETTINGS.dropdownGapPx;
+            this.menu.style.left = `${r.left}px`; this.menu.style.top = `${r.bottom + gap}px`; this.menu.style.minWidth = `${r.width}px`; this.menu.style.maxHeight = `${window.innerHeight - r.bottom - gap * 2}px`;
+            this.sync(); this.menu.style.display = 'block';
+        }
+        close() { this.menu.style.display = 'none'; }
+        choose(value) { this.close(); if (this.select.value === value) return; this.select.value = value; this.select.dispatchEvent(new Event('change')); }
+        destroy() { this.handlers.forEach(([el, type, fn]) => el.removeEventListener(type, fn)); this.handlers = []; this.observer.disconnect(); this.menu.remove(); this.button.remove(); this.select.style.display = ''; }
+    }
+
     class UIManager {
         constructor(onRequestImage, getCachedImage) {
             this.onRequestImage = onRequestImage; this.getCachedImage = getCachedImage;
@@ -1056,7 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.addEventListener('click', (e) => { if (!e.target.closest('.ribbon-group')) ribbonGroups.forEach(g => g.classList.remove('active')); });
 
             this.saveFormatSelect.addEventListener('change', (e) => { this.syncPdfOptionsVisibility(e.target.value); if (this.buttonState) this.setButtonsState(this.buttonState.isProcessing, this.buttonState.hasFiles); });
-            this.syncPdfOptionsVisibility(this.saveFormatSelect.value);
+            this.syncPdfOptionsVisibility(this.saveFormatSelect.value); this.saveFormatDropdown = new DropdownSelect(this.saveFormatSelect);
 
             this.viewModeSelect = document.getElementById('view-mode'); this.sizeSlider = document.getElementById('size-slider');
             this.mainArea = document.querySelector('.main-area'); this.mainGrid = document.getElementById('main-grid');
@@ -2404,14 +2440,11 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             const byId = (id) => document.getElementById(id);
             this.overlay = byId('epub-review-modal'); this.dropZone = byId('epub-review-drop'); this.result = byId('epub-review-result'); this.input = byId('epub-review-input');
             this.simpleView = byId('epub-review-simple'); this.btnSimple = byId('epub-review-btn-simple');
-            this.detailOverlay = byId('epub-review-detail-modal'); this.detailTitle = byId('epub-review-detail-title'); this.detailBody = byId('epub-review-detail-body');
             this.books = []; this.isSimple = false;
             this.handlers = [
                 [byId('epub-review-btn-close'), 'click', () => this.close()],
                 [byId('epub-review-btn-clear'), 'click', () => { this.books = []; this.result.innerHTML = ''; this.renderSimple(); }],
                 [this.btnSimple, 'click', () => this.toggleSimple()],
-                [byId('epub-review-detail-btn-close'), 'click', () => this.closeDetail()],
-                [this.detailOverlay, 'click', (e) => { if (e.target === this.detailOverlay) this.closeDetail(); }],
                 [byId('epub-review-btn-select'), 'click', () => this.input.click()],
                 [this.input, 'change', () => { this.reviewFiles(Array.from(this.input.files)); this.input.value = ''; }],
                 [this.overlay, 'dragover', (e) => { e.preventDefault(); e.stopPropagation(); this.dropZone.classList.add('dragover'); }],
@@ -2528,28 +2561,23 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             paths.filter(p => !handled.has(p) && !p.endsWith('/')).forEach(p => tasks.push({ label: p, run: async () => this.section(p, USER_SETTINGS.msgReviewExtra, 'warn').box }));
             return tasks;
         }
-        addRow(list, label) {
-            const li = this.el('li', 'review-row'); li.appendChild(this.el('span', 'review-row-name', label));
-            const status = this.el('span', 'review-row-status', USER_SETTINGS.msgReviewLoading); li.appendChild(status); list.appendChild(li);
-            return { li, status };
-        }
-        finishRow(row, book, label, box) {
-            const badge = box.querySelector('.review-badge'); row.status.textContent = USER_SETTINGS.msgReviewRowDone;
-            if (badge) row.li.appendChild(badge.cloneNode(true));
-            if (badge && badge.classList.contains('warn')) book.warnings.push(label);
-            row.li.classList.add('done'); row.li.addEventListener('click', () => this.openDetail(`${book.name} ／ ${label}`, box));
-        }
         addBook(file) {
             const book = { name: file.name, values: null, toc: null, warnings: [], done: false, error: '' }; this.books.push(book);
-            const wrap = this.el('div', 'review-book'); const head = this.el('h3', null, file.name); const headBadge = this.badge(USER_SETTINGS.msgReviewLoading); head.appendChild(headBadge); wrap.appendChild(head);
-            const list = this.el('ul', 'review-rows'); wrap.appendChild(list); this.result.appendChild(wrap);
-            return { file, book, list, headBadge };
+            const wrap = this.el('div', 'review-book'); const head = this.el('div', 'review-book-head'); head.appendChild(this.el('span', 'review-book-name', file.name));
+            const headBadge = this.badge(USER_SETTINGS.msgReviewLoading); head.appendChild(headBadge); wrap.appendChild(head);
+            const body = this.el('div', 'review-book-body'); wrap.appendChild(body); this.result.appendChild(wrap);
+            head.addEventListener('click', () => wrap.classList.toggle('open'));
+            return { file, book, head, body, headBadge };
         }
-        async reviewEpub({ file, book, list, headBadge }) {
+        async reviewEpub({ file, book, head, body, headBadge }) {
             try {
-                const zip = await ZipReader.open(file); const tasks = this.buildTasks(zip, book); const rows = tasks.map(t => this.addRow(list, t.label));
-                for (let i = 0; i < tasks.length; i++) this.finishRow(rows[i], book, tasks[i].label, await tasks[i].run());
+                const zip = await ZipReader.open(file); const tasks = this.buildTasks(zip, book);
+                for (const task of tasks) {
+                    const box = await task.run(); body.appendChild(box);
+                    const badge = box.querySelector('.review-badge'); if (badge && badge.classList.contains('warn')) book.warnings.push(task.label);
+                }
                 book.done = true; headBadge.className = 'review-badge done'; headBadge.textContent = this.fmt(USER_SETTINGS.msgReviewBookDone, { count: tasks.length });
+                if (book.warnings.length > 0) head.appendChild(this.badge(this.fmt(USER_SETTINGS.msgReviewBookWarn, { count: book.warnings.length }), 'warn'));
             } catch (e) { book.error = this.fmt(USER_SETTINGS.msgReviewFailed, { message: e.message }); headBadge.className = 'review-badge warn'; headBadge.textContent = book.error; }
             this.renderSimple();
         }
@@ -2560,9 +2588,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             for (const entry of entries) await this.reviewEpub(entry);
         }
 
-        // ===== DETAIL / SIMPLE VIEW =====
-        openDetail(title, box) { this.detailTitle.textContent = title; this.detailBody.innerHTML = ''; this.detailBody.appendChild(box); this.detailOverlay.style.display = 'flex'; }
-        closeDetail() { this.detailOverlay.style.display = 'none'; this.detailBody.innerHTML = ''; }
+        // ===== SIMPLE VIEW =====
         toggleSimple() {
             this.isSimple = !this.isSimple; this.result.style.display = this.isSimple ? 'none' : ''; this.simpleView.style.display = this.isSimple ? '' : 'none';
             this.btnSimple.textContent = this.isSimple ? USER_SETTINGS.msgReviewSimpleOff : USER_SETTINGS.msgReviewSimpleOn; this.renderSimple();
