@@ -199,17 +199,21 @@
 
         /* --- 連続EPUB保存 --- */
         .batch-epub-content { overflow: hidden; }
-        .batch-epub-body { display: flex; gap: 15px; flex: 1; min-height: 0; }
-        .batch-settings { width: 380px; flex-shrink: 0; overflow-y: auto; padding-right: 6px; }
+        .batch-epub-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        .batch-settings { flex-shrink: 0; }
         .batch-settings fieldset { border: 1px solid var(--border-color); border-radius: 6px; margin: 0 0 10px; padding: 6px 10px 10px; }
         .batch-settings legend { font-size: 12px; font-weight: bold; color: var(--text-sub); padding: 0 4px; }
         .batch-settings label { margin-top: 6px; font-size: 11px; font-weight: normal; color: var(--text-sub); }
         .batch-settings label.inline { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-main); margin-top: 10px; }
         .batch-settings input[type="text"], .batch-settings input[type="number"], .batch-settings input[type="datetime-local"], .batch-settings select { width: 100%; box-sizing: border-box; padding: 5px 8px; }
         .batch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+        .batch-grid.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .batch-id-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 0 10px; align-items: end; }
+        .batch-id-row label.inline { margin-bottom: 6px; }
+        .batch-pdf-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; }
         .batch-grid.part { grid-template-columns: 1.2fr 0.9fr 0.7fr 1fr; }
         .batch-note { font-size: 11px; color: var(--text-sub); margin: 6px 0 0; line-height: 1.5; }
-        .batch-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .batch-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
         .batch-drop-zone { border: 2px dashed var(--border-color); border-radius: 6px; padding: 12px; text-align: center; color: var(--text-sub); font-size: 13px; }
         .batch-drop-zone.dragover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.1); }
         .batch-drop-zone button { margin-top: 8px; padding: 5px 12px; font-size: 12px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
@@ -636,6 +640,7 @@
             <div class="batch-settings">
                 <div id="batch-pdf-settings" class="title-form" style="display: none;">
                     <fieldset><legend>出力内容</legend>
+                        <div class="batch-pdf-row">
                         <div class="pdf-output-options" id="batch-pdf-outputs" style="margin-top: 0;">
                             <span class="batch-note" style="margin: 0;">出力するもの:</span>
                             <label><input type="checkbox" data-output="pdf">PDF</label>
@@ -643,13 +648,14 @@
                             <label><input type="checkbox" data-output="order">並び順テキスト</label>
                             <label><input type="checkbox" data-output="settings">setting.json</label>
                         </div>
-                        <pre id="batch-pdf-tree" class="title-preview" style="margin-top: 10px; white-space: pre-wrap; word-break: break-all;"></pre>
+                        <pre id="batch-pdf-tree" class="title-preview" style="margin: 0; white-space: pre-wrap; word-break: break-all;"></pre>
+                        </div>
                         <p class="batch-note" id="batch-pdf-condition-note"></p>
                     </fieldset>
                 </div>
                 <div id="batch-epub-settings">
                 <fieldset><legend>著者・出版社</legend>
-                    <div class="batch-grid">
+                    <div class="batch-grid wide">
                         <div><label>著者名</label><input type="text" id="batch-author"></div>
                         <div><label>著者名（読み）</label><input type="text" id="batch-author-ruby"></div>
                         <div><label>出版社</label><input type="text" id="batch-publisher"></div>
@@ -657,10 +663,12 @@
                     </div>
                 </fieldset>
                 <fieldset><legend>ファイルID・その他</legend>
-                    <label>ファイルID（1冊目）</label><input type="text" id="batch-bookid" placeholder="例: ABC-0101（空欄で自動生成）">
+                    <div class="batch-id-row">
+                        <div><label>ファイルID（1冊目）</label><input type="text" id="batch-bookid" placeholder="例: ABC-0101（空欄で自動生成）"></div>
+                        <div><label>更新日時（空欄で現在日時）</label><input type="datetime-local" id="batch-modified" step="1"></div>
+                        <label class="inline"><input type="checkbox" id="batch-include-images" checked style="width: auto; margin: 0;">EPUB内に画像を含める</label>
+                    </div>
                     <p class="batch-note">2冊目以降は、末尾の数字を1ずつ増やします（桁数は維持）。</p>
-                    <label>更新日時（空欄で現在日時）</label><input type="datetime-local" id="batch-modified" step="1">
-                    <label class="inline"><input type="checkbox" id="batch-include-images" checked style="width: auto; margin: 0;">EPUB内に画像を含める</label>
                     <p class="batch-note" id="batch-condition-note"></p>
                 </fieldset>
                 </div>
