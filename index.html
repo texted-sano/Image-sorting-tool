@@ -211,6 +211,22 @@
         .batch-drop-zone { border: 2px dashed var(--border-color); border-radius: 6px; padding: 12px; text-align: center; color: var(--text-sub); font-size: 13px; }
         .batch-drop-zone.dragover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.1); }
         .batch-drop-zone button { margin-top: 8px; padding: 5px 12px; font-size: 12px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+        /* --- EPUB変更点確認 --- */
+        .review-content { width: 92vw; max-width: 1100px; height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; }
+        .review-result { flex: 1; overflow-y: auto; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+        .review-book { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; }
+        .review-book > h3 { margin: 4px 0 8px; font-size: 15px; word-break: break-all; }
+        .review-file { border-top: 1px dashed var(--border-color); padding: 6px 0; }
+        .review-file h4 { margin: 2px 0; font-size: 13px; font-family: monospace; word-break: break-all; }
+        .review-file ul { margin: 2px 0 2px; padding-left: 22px; }
+        .review-badge { display: inline-block; font-size: 11px; font-family: sans-serif; padding: 0 6px; margin-left: 8px; border-radius: 3px; border: 1px solid var(--border-color); color: var(--text-sub); }
+        .review-badge.changed { border-color: var(--primary-color); color: var(--primary-color); }
+        .review-badge.warn { border-color: #dc3545; color: #dc3545; }
+        .review-value { color: var(--primary-color); font-weight: bold; white-space: pre-wrap; word-break: break-all; }
+        .review-note { color: var(--text-sub); font-size: 12px; }
+        .review-diff { font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+        .review-diff.add { color: #28a745; }
+        .review-diff.del { color: #dc3545; }
         .batch-preview-wrap { flex: 1; overflow: auto; border: 1px solid var(--border-color); border-radius: 4px; }
         .batch-preview { width: 100%; border-collapse: collapse; font-size: 12px; }
         .batch-preview th { position: sticky; top: 0; z-index: 1; background: var(--input-bg); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
@@ -353,10 +369,11 @@
                             <option value="merge-rename">◫ 見開きを結合して連番保存</option>
                             <option value="merge-pdf">◫ 見開きを結合してPDF保存</option>
                             <option value="pdf-sheet">▦ サムネイル一覧をPDF保存</option>
-                            <option value="pdf-both">☍▦ PDFの一括出力</option>
-                            <option value="pdf-batch">☍▦ PDFの連続一括出力</option>
+                            <option value="pdf-both">🔗 PDFの一括出力</option>
+                            <option value="pdf-batch">🔗 PDFの連続一括出力</option>
                             <option value="epub">▤ EPUB形式で保存</option>
                             <option value="epub-batch">▤ EPUB形式で連続保存</option>
+                            <option value="epub-review">▤ EPUBの変更点を確認</option>
                         </select>
                     </div>
                     <div id="pdf-options" class="ribbon-col" style="display: none; align-items: center; border-left: 1px dashed var(--ribbon-border); padding-left: 8px;">
@@ -681,6 +698,23 @@
     </div>
 </div>
 
+<!-- EPUB変更点確認用モーダル -->
+<div id="epub-review-modal" class="modal-overlay">
+    <div class="modal-content review-content">
+        <h2>EPUBの変更点を確認</h2>
+        <div id="epub-review-drop" class="batch-drop-zone">
+            ここにEPUBファイルをドロップ（複数可）。テンプレートから変わっている箇所をファイルごとに一覧表示します。<br>
+            <button id="epub-review-btn-select">ファイルを選択</button>
+            <input type="file" id="epub-review-input" accept=".epub" multiple style="display: none;">
+        </div>
+        <div id="epub-review-result" class="review-result"></div>
+        <div class="modal-actions">
+            <button id="epub-review-btn-clear" style="background: var(--border-color); margin-right: auto; color: var(--text-main);">結果をクリア</button>
+            <button id="epub-review-btn-close" style="background: #6c757d;">閉じる</button>
+        </div>
+    </div>
+</div>
+
 <!-- 自動並び替え用モーダル -->
 <div id="auto-sort-modal" class="modal-overlay">
     <div class="modal-content" style="width: 400px;">
@@ -772,6 +806,7 @@
                 <li><b>PDFの一括出力:</b> 各ファイルの名前は読み込んだフォルダ名になります（フォルダ名がない場合は「出力ファイル名」）。保存先に「タイトル_サブタイトル_PDF_YYMMDD提出分」フォルダを作り、その中の「PDF」に1ページずつのPDF、「サムネイル」にサムネイル一覧PDF、「並び替え」に並び順テキストと設定(.json)を振り分けて保存します。何を出力するかはチェックボックスで選べます（既定では設定(.json)以外を出力）。「フォルダを作成する」をオフにすると、チェックした各ファイルをそのままダウンロードフォルダに保存します（従来の動作）。タイトル・サブタイトルは前回この画面で入力した値が初期値になり、日付は当日です（どちらも出力前に変更可能）。FirefoxやSafariでは同じ構成のZIPファイルになります。</li>
                 <li><b>EPUB形式で保存:</b> 固定レイアウトのEPUB3形式で出力します。右開き/左開きの設定はメタデータに書き込まれ、リーダーアプリでの見開き表示に反映されます。作品名と読みは「タイトル」「サブタイトル」「Part（語・番号・桁数・後の文字）」に分けて入力します。区切りは境目ごとに選べます（①タイトルとサブタイトルの間、②Partの前、③Partの語と番号の間。例: 「Part」＋③「.」＋番号 → Part.3）。番号が空欄ならPartは付きません。組み立てた作品名は入力欄の下で確認できます。</li>
                 <li><b>PDFの連続一括出力:</b> 「EPUB形式で連続保存」と同じ画面で、複数のフォルダをまとめてPDF化します。提出用フォルダ「タイトル_サブタイトル_PDF_YYMMDD提出分」を1つ作り、その中の「PDF」「サムネイル」「並び替え」に全冊分のファイルを振り分けて保存します。ファイル名は、タイトルとサブタイトルが空欄ならフォルダ名、指定した場合は一覧の順に番号を振った名前（例: タイトル_サブ_Part.3.pdf）になります。空の一覧にフォルダを追加すると、先頭のフォルダ名を区切りで分割して、提出用フォルダとファイル名の各欄に自動で入力します（分割できない名前の場合は入力しません）。綴じ方向・画像サイズ調整・縮小率・サムネイルの表示サイズはメイン画面の設定を使います。</li>
+                <li><b>EPUBの変更点を確認:</b> 「実行」で開く画面にEPUBファイルをドロップすると、ツールのテンプレート（epub-templates.js）と中身を比べ、ファイルごとに変わっている箇所を箇条書きで表示します。作品名・読み・著者名・出版社・ファイルID・更新日時・綴じ方向・目次など、書き出し時に指定した値が並びます。各ページのXHTMLはまとめて、ページのタイトルとサイズを表示します。テンプレートの形から外れているファイルは、追加・変更された行と消えた行を表示します。画像の中身は比較しません。</li>
                 <li><b>EPUB形式で連続保存:</b> 専用画面に複数のフォルダをまとめてドロップすると、名前順に並べて一覧表示します（行のドラッグまたは↑↓で並べ替え可能）。作品名は「タイトル」「サブタイトル」「Part」に分けて入力し、境目ごとの区切り（①②③）を選べます（読みも同様）。Part番号は開始番号から1冊ごとに増え、ファイルIDは1冊目の末尾の数字を1ずつ増やします。変更後の作品名・読み・ID・出力ファイル名を一覧で確認してから実行し、保存先フォルダを1回選ぶと全冊を書き出します。綴じ方向と画像サイズ調整はメイン画面の設定を使います。</li>
             </ul>
 
@@ -897,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
         msgEpubNoImages: 'EPUB内に画像が見つかりません（画像を含めずに出力したEPUBは読み込めません）。', msgEpubImported: 'EPUBの作品情報と綴じ方向を引き継ぎました。',
         batchSeparators: [{ key: 'space', label: '半角スペース', value: ' ' }, { key: 'zspace', label: '全角スペース', value: '　' }, { key: 'underscore', label: '_（アンダーバー）', value: '_' }, { key: 'hyphen', label: '-（ハイフン）', value: '-' }, { key: 'dot', label: '・（中黒）', value: '・' }, { key: 'period', label: '.（ドット）', value: '.' }, { key: 'none', label: 'なし', value: '' }],
         sepSameKey: 'same', msgSepSame: '①と同じ', defaultSepNum: 'period', sepNotBoundaryKeys: ['period'],
-        orderCacheKey: 'image_sorting_orders', batchFormats: ['epub-batch', 'pdf-batch'], batchMaxPartDigits: 6, inputsStorageKey: 'image_sorting_inputs', msgLastBookId: '前回: {id}',
+        orderCacheKey: 'image_sorting_orders', batchFormats: ['epub-batch', 'pdf-batch', 'epub-review'], batchMaxPartDigits: 6, inputsStorageKey: 'image_sorting_inputs', msgLastBookId: '前回: {id}',
         pdfBundleSeparator: '_', pdfBundleLabel: 'PDF', pdfBundleDateSuffix: '提出分', pdfBundleDirs: { pdf: 'PDF', thumb: 'サムネイル', order: '並び替え' },
         pdfOutputDefaults: { pdf: true, thumb: true, order: true, settings: false }, pdfCreateFolderDefault: true, downloadIntervalMs: 400, revokeDelayMs: 10000,
         msgPdfModeFolder: '選んだ保存先の中に提出用フォルダを作り、PDF・サムネイル・並び替え用ファイルを振り分けて保存します。', msgPdfModeDownload: 'チェックした各ファイルを、そのままダウンロードフォルダに保存します。',
@@ -908,7 +943,16 @@ document.addEventListener('DOMContentLoaded', () => {
         msgBatchNoImages: '画像がありません', msgBatchDuplicateName: '出力ファイル名が重複しています', msgBatchHasErrors: '赤い行を確認してください: {count}件',
         msgBatchOverwrite: '保存先に同名のファイルがあります。上書きしますか？\n{files}', msgBatchProgress: '({current}/{total}) {name}',
         msgBatchDone: '{count}冊のEPUBを保存しました。', msgBatchPdfDone: '{count}冊分のPDFを「{name}」に保存しました。',
-        batchHeadings: { epub: 'EPUB形式で連続保存', pdf: 'PDFの連続一括出力' }, batchStartLabels: { epub: '連続保存を開始', pdf: '保存先を選んで出力' }, msgBatchFailed: '{count}冊は保存できませんでした:\n{list}', msgBatchOrderApplied: '保存済みの並び順を適用', msgBatchReady: '{count}冊を出力します。'
+        batchHeadings: { epub: 'EPUB形式で連続保存', pdf: 'PDFの連続一括出力' }, batchStartLabels: { epub: '連続保存を開始', pdf: '保存先を選んで出力' }, msgBatchFailed: '{count}冊は保存できませんでした:\n{list}', msgBatchOrderApplied: '保存済みの並び順を適用', msgBatchReady: '{count}冊を出力します。',
+        reviewLabels: { title: '作品名', titleRuby: '作品名（読み）', author: '著者名', authorRuby: '著者名（読み）', publisher: '出版社', publisherRuby: '出版社（読み）', bookId: 'ファイルID', modifiedDate: '更新日時', coverW: '表紙の幅', coverH: '表紙の高さ', manifestImage: '画像の登録', manifestXhtml: 'ページの登録', direction: '綴じ方向', spineStr: 'ページ順', navList: '目次', navPoints: '目次', w: '幅', h: '高さ', href: '画像ファイル' },
+        reviewRubyOf: { titleRuby: 'title', authorRuby: 'author', publisherRuby: 'publisher' }, reviewDirections: { rtl: '右開き（見開き）', ltr: '左開き（見開き）', default: '単ページ' },
+        reviewMaxDiffLines: 100, reviewBlockKeys: ['manifestImage', 'manifestXhtml', 'spineStr', 'navList', 'navPoints'], reviewTimeZone: 'Asia/Tokyo',
+        msgReviewSame: 'テンプレートと一致', msgReviewChanged: '指定値あり', msgReviewDiff: 'テンプレートと異なる', msgReviewMissing: 'ファイルが見つかりません', msgReviewExtra: 'テンプレートにないファイル',
+        msgReviewNoChange: '変更点はありません（テンプレートそのままです）。', msgReviewEmpty: '（空欄）', msgReviewRubySame: '読みが未入力の可能性（{label}と同じ値）', msgReviewLocalTime: '日本時間 {time}',
+        msgReviewCount: '{count}件', msgReviewPages: '{count}ページ', msgReviewPagesHeading: 'item/xhtml/*.xhtml（各ページ）', msgReviewImagesHeading: 'item/image/（画像）', msgReviewImageCount: '画像ファイル {count}件（内容は比較しません）',
+        msgReviewSizes: 'ページサイズ', msgReviewSizeItem: '{w} × {h}（{count}ページ）', msgReviewPageTitle: 'ページのタイトル', msgReviewNcxMismatch: '目次がnavigation-documents.xhtmlと一致しません',
+        msgReviewLineAdd: '追加・変更された行（{line}行目）', msgReviewLineDel: 'テンプレートから消えた行', msgReviewMoreLines: '…ほか{count}行', msgReviewLineEnding: '改行コードまたはBOMがテンプレートと異なります',
+        msgReviewLoading: '読み込み中: {name}', msgReviewFailed: '読み込みに失敗しました: {message}', msgReviewNotEpub: 'EPUBファイル（.epub）をドロップしてください。'
     };
 
     const { ZipDocument, EpubGenerator } = EPUB_BUILDER;
@@ -2276,6 +2320,174 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
         }
     }
 
+    class EpubTemplateMatcher {
+        static token(key) { return `\u0000${key}\u0000`; }
+        static escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+        static unescapeXml(s) { return s.replace(/&(lt|gt|quot|apos|amp);/g, (m, k) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }[k])); }
+        static pieces(render) { return render((k) => this.token(k)).split(/\u0000(\w+)\u0000/); }
+        static toRegex(parts, lazyAny) {
+            const seen = new Set(); let src = '';
+            parts.forEach((part, i) => {
+                if (i % 2 === 0) { src += this.escapeRegex(part); return; }
+                if (lazyAny) { src += '[\\s\\S]*?'; return; }
+                src += seen.has(part) ? `\\k<${part}>` : `(?<${part}>[\\s\\S]*?)`; seen.add(part);
+            });
+            return new RegExp(`^${src}$`);
+        }
+        static normalize(text) { const clean = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n'); return { text: clean, lineEndingChanged: clean !== text }; }
+        static match(render, text) { const m = this.toRegex(this.pieces(render), false).exec(text); return m ? { ...(m.groups || {}) } : null; }
+        static lineDiff(render, text) {
+            const blockKeys = USER_SETTINGS.reviewBlockKeys;
+            const tplLines = this.pieces(render).map((p, i) => i % 2 === 0 ? p : this.token(p) + (blockKeys.includes(p) ? '\n' : '')).join('').split('\n');
+            const blockKeyOf = tplLines.map(l => { const m = /^\u0000(\w+)\u0000$/.exec(l); return m && blockKeys.includes(m[1]) ? m[1] : null; });
+            const tplRegex = tplLines.map(l => this.toRegex(l.split(/\u0000(\w+)\u0000/), false));
+            const tplShown = tplLines.map(l => l.replace(/\u0000(\w+)\u0000/g, (m, k) => `{${USER_SETTINGS.reviewLabels[k] || k}}`));
+            const act = text.split('\n'); const n = tplLines.length, m = act.length;
+            const same = (i, j) => !blockKeyOf[i] && tplRegex[i].test(act[j]); const lineWeight = 2;
+            const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+            for (let i = n - 1; i >= 0; i--) for (let j = m; j >= 0; j--) {
+                if (blockKeyOf[i]) { dp[i][j] = Math.max(dp[i + 1][j], j < m ? dp[i][j + 1] + 1 : 0); continue; }
+                if (j === m) { dp[i][j] = dp[i + 1][j]; continue; }
+                dp[i][j] = same(i, j) ? dp[i + 1][j + 1] + lineWeight : Math.max(dp[i + 1][j], dp[i][j + 1]);
+            }
+            const values = {}, diff = []; let i = 0, j = 0;
+            while (i < n || j < m) {
+                if (i < n && blockKeyOf[i]) {
+                    const key = blockKeyOf[i]; if (values[key] === undefined) values[key] = '';
+                    if (j < m && dp[i][j] === dp[i][j + 1] + 1) { values[key] += act[j] + '\n'; j++; } else i++;
+                    continue;
+                }
+                if (i < n && j < m && same(i, j) && dp[i][j] === dp[i + 1][j + 1] + lineWeight) { const g = tplRegex[i].exec(act[j]).groups || {}; Object.entries(g).forEach(([k, v]) => { if (values[k] === undefined) values[k] = v; }); i++; j++; }
+                else if (j < m && (i >= n || dp[i][j + 1] >= dp[i + 1][j])) { diff.push({ type: 'add', line: j + 1, text: act[j] }); j++; }
+                else { diff.push({ type: 'del', text: tplShown[i] }); i++; }
+            }
+            return { values, diff };
+        }
+    }
+
+    class EpubReviewDialog {
+        constructor() {
+            const byId = (id) => document.getElementById(id);
+            this.overlay = byId('epub-review-modal'); this.dropZone = byId('epub-review-drop'); this.result = byId('epub-review-result'); this.input = byId('epub-review-input');
+            this.handlers = [
+                [byId('epub-review-btn-close'), 'click', () => this.close()],
+                [byId('epub-review-btn-clear'), 'click', () => { this.result.innerHTML = ''; }],
+                [byId('epub-review-btn-select'), 'click', () => this.input.click()],
+                [this.input, 'change', () => { this.reviewFiles(Array.from(this.input.files)); this.input.value = ''; }],
+                [this.overlay, 'dragover', (e) => { e.preventDefault(); e.stopPropagation(); this.dropZone.classList.add('dragover'); }],
+                [this.overlay, 'dragleave', (e) => { if (!this.overlay.contains(e.relatedTarget)) this.dropZone.classList.remove('dragover'); }],
+                [this.overlay, 'drop', (e) => { e.preventDefault(); e.stopPropagation(); this.dropZone.classList.remove('dragover'); this.reviewFiles(Array.from(e.dataTransfer.files)); }]
+            ];
+            this.handlers.forEach(([el, type, fn]) => el.addEventListener(type, fn));
+            this.specs = [
+                { path: 'mimetype', render: () => EPUB_TEMPLATES.mimetype },
+                { path: 'META-INF/container.xml', render: () => EPUB_TEMPLATES.container },
+                { path: 'item/style/fixed-layout-jp.css', render: () => EPUB_TEMPLATES.css },
+                { path: 'item/standard.opf', render: (t) => EPUB_TEMPLATES.getOpf(new Proxy({}, { get: (_, k) => t(k) })) },
+                { path: 'item/navigation-documents.xhtml', render: (t) => EPUB_TEMPLATES.getNav(t('title'), t('navList')) },
+                { path: 'item/toc.ncx', render: (t) => EPUB_TEMPLATES.getNcx(t('title'), t('bookId'), t('navPoints')) }
+            ];
+            this.pageRender = (t) => EPUB_TEMPLATES.getXhtml(t('w'), t('h'), t('title'), t('href'));
+        }
+        destroy() { this.handlers.forEach(([el, type, fn]) => el.removeEventListener(type, fn)); this.handlers = []; }
+        open() { this.overlay.style.display = 'flex'; }
+        close() { this.overlay.style.display = 'none'; }
+
+        // ===== RENDERING =====
+        el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+        badge(text, kind) { return this.el('span', `review-badge ${kind || ''}`, text); }
+        item(label, value, note) {
+            const li = this.el('li'); li.appendChild(document.createTextNode(`${label}: `));
+            li.appendChild(this.el('span', 'review-value', value === '' ? USER_SETTINGS.msgReviewEmpty : value));
+            if (note) li.appendChild(this.el('span', 'review-note', `　${note}`));
+            return li;
+        }
+        section(heading, badgeText, badgeKind) { const box = this.el('div', 'review-file'); const h = this.el('h4', null, heading); h.appendChild(this.badge(badgeText, badgeKind)); box.appendChild(h); const ul = this.el('ul'); box.appendChild(ul); return { box, ul }; }
+        fmt(tpl, vars) { return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), tpl); }
+
+        // ===== VALUE FORMATTING =====
+        listTexts(raw, tag) { return [...raw.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(m => EpubTemplateMatcher.unescapeXml(m[1].trim())); }
+        appendValues(ul, values) {
+            const L = USER_SETTINGS.reviewLabels, un = (v) => EpubTemplateMatcher.unescapeXml(v);
+            Object.entries(values).forEach(([key, raw]) => {
+                const label = L[key] || key;
+                if (key === 'navList' || key === 'navPoints') {
+                    const names = this.listTexts(raw, key === 'navList' ? 'a' : 'text'); const li = this.item(label, this.fmt(USER_SETTINGS.msgReviewCount, { count: names.length }));
+                    const sub = this.el('ul'); names.forEach((n, i) => sub.appendChild(this.item(String(i + 1), n))); li.appendChild(sub); ul.appendChild(li); return;
+                }
+                if (key === 'manifestImage' || key === 'manifestXhtml' || key === 'spineStr') { ul.appendChild(this.item(label, this.fmt(USER_SETTINGS.msgReviewCount, { count: (raw.match(/<(item|itemref)\s/g) || []).length }))); return; }
+                if (key === 'direction') { ul.appendChild(this.item(label, USER_SETTINGS.reviewDirections[raw] || raw, raw)); return; }
+                if (key === 'modifiedDate') { const d = new Date(raw); ul.appendChild(this.item(label, raw, isNaN(d.getTime()) ? '' : this.fmt(USER_SETTINGS.msgReviewLocalTime, { time: d.toLocaleString('ja-JP', { timeZone: USER_SETTINGS.reviewTimeZone }) }))); return; }
+                const base = USER_SETTINGS.reviewRubyOf[key]; const note = base && raw !== '' && raw === values[base] ? this.fmt(USER_SETTINGS.msgReviewRubySame, { label: L[base] }) : '';
+                ul.appendChild(this.item(label, un(raw), note));
+            });
+        }
+        appendDiff(ul, diff) {
+            const max = USER_SETTINGS.reviewMaxDiffLines;
+            diff.slice(0, max).forEach(d => {
+                const li = this.el('li'); li.appendChild(document.createTextNode(d.type === 'add' ? this.fmt(USER_SETTINGS.msgReviewLineAdd, { line: d.line }) : USER_SETTINGS.msgReviewLineDel));
+                li.appendChild(this.el('div', `review-diff ${d.type}`, `${d.type === 'add' ? '+' : '-'} ${d.text}`)); ul.appendChild(li);
+            });
+            if (diff.length > max) ul.appendChild(this.el('li', 'review-note', this.fmt(USER_SETTINGS.msgReviewMoreLines, { count: diff.length - max })));
+        }
+
+        // ===== REVIEW =====
+        reviewText(heading, render, rawText) {
+            const { text, lineEndingChanged } = EpubTemplateMatcher.normalize(rawText); const values = EpubTemplateMatcher.match(render, text);
+            const hasValues = values && Object.keys(values).length > 0;
+            const s = values ? this.section(heading, hasValues ? USER_SETTINGS.msgReviewChanged : USER_SETTINGS.msgReviewSame, hasValues ? 'changed' : '') : this.section(heading, USER_SETTINGS.msgReviewDiff, 'warn');
+            if (values) this.appendValues(s.ul, values);
+            else { const r = EpubTemplateMatcher.lineDiff(render, text); this.appendValues(s.ul, r.values); this.appendDiff(s.ul, r.diff); }
+            if (lineEndingChanged) s.ul.appendChild(this.el('li', 'review-note', USER_SETTINGS.msgReviewLineEnding));
+            if (values && !hasValues && !lineEndingChanged) s.ul.appendChild(this.el('li', 'review-note', USER_SETTINGS.msgReviewNoChange));
+            return { box: s.box, values };
+        }
+        async reviewPages(zip, paths) {
+            const s = this.section(USER_SETTINGS.msgReviewPagesHeading, this.fmt(USER_SETTINGS.msgReviewPages, { count: paths.length }), 'changed');
+            const titles = new Map(), sizes = new Map(), diffs = [];
+            for (const path of paths) {
+                const { text, lineEndingChanged } = EpubTemplateMatcher.normalize(await zip.readText(path)); const v = EpubTemplateMatcher.match(this.pageRender, text);
+                if (!v || lineEndingChanged) { diffs.push(this.reviewText(path, this.pageRender, await zip.readText(path)).box); continue; }
+                const title = EpubTemplateMatcher.unescapeXml(v.title); titles.set(title, (titles.get(title) || 0) + 1);
+                const size = `${v.w}\u0000${v.h}`; sizes.set(size, (sizes.get(size) || 0) + 1);
+            }
+            titles.forEach((count, title) => s.ul.appendChild(this.item(USER_SETTINGS.msgReviewPageTitle, title, this.fmt(USER_SETTINGS.msgReviewPages, { count }))));
+            if (sizes.size > 0) {
+                const li = this.el('li', null, USER_SETTINGS.msgReviewSizes); const sub = this.el('ul');
+                sizes.forEach((count, key) => { const [w, h] = key.split('\u0000'); sub.appendChild(this.el('li', 'review-value', this.fmt(USER_SETTINGS.msgReviewSizeItem, { w, h, count }))); });
+                li.appendChild(sub); s.ul.appendChild(li);
+            }
+            if (diffs.length > 0) { s.box.querySelector('.review-badge').className = 'review-badge warn'; diffs.forEach(d => s.box.appendChild(d)); }
+            return s.box;
+        }
+        async reviewEpub(file) {
+            const book = this.el('div', 'review-book'); book.appendChild(this.el('h3', null, file.name)); this.result.prepend(book);
+            const status = this.el('div', 'review-note', this.fmt(USER_SETTINGS.msgReviewLoading, { name: file.name })); book.appendChild(status);
+            try {
+                const zip = await ZipReader.open(file); const paths = [...zip.entries.keys()]; const handled = new Set(); const found = {};
+                for (const spec of this.specs) {
+                    handled.add(spec.path); const text = await zip.readText(spec.path);
+                    if (text === null) { book.appendChild(this.section(spec.path, USER_SETTINGS.msgReviewMissing, 'warn').box); continue; }
+                    const r = this.reviewText(spec.path, spec.render, text); found[spec.path] = r.values; book.appendChild(r.box);
+                }
+                const nav = found['item/navigation-documents.xhtml'], ncx = found['item/toc.ncx'];
+                if (nav && ncx && this.listTexts(nav.navList, 'a').join('\n') !== this.listTexts(ncx.navPoints, 'text').join('\n')) book.appendChild(this.section('item/toc.ncx', USER_SETTINGS.msgReviewNcxMismatch, 'warn').box);
+                const pages = paths.filter(p => /^item\/xhtml\/[^/]+\.xhtml$/.test(p)).sort(); pages.forEach(p => handled.add(p));
+                if (pages.length > 0) book.appendChild(await this.reviewPages(zip, pages));
+                const images = paths.filter(p => p.startsWith('item/image/')); images.forEach(p => handled.add(p));
+                const imageFiles = images.filter(p => !p.endsWith('/'));
+                const img = this.section(USER_SETTINGS.msgReviewImagesHeading, this.fmt(USER_SETTINGS.msgReviewCount, { count: imageFiles.length })); img.ul.appendChild(this.el('li', 'review-note', this.fmt(USER_SETTINGS.msgReviewImageCount, { count: imageFiles.length }))); book.appendChild(img.box);
+                paths.filter(p => !handled.has(p) && !p.endsWith('/')).forEach(p => book.appendChild(this.section(p, USER_SETTINGS.msgReviewExtra, 'warn').box));
+                status.remove();
+            } catch (e) { status.textContent = this.fmt(USER_SETTINGS.msgReviewFailed, { message: e.message }); }
+        }
+        async reviewFiles(files) {
+            const epubs = files.filter(f => f.name.split('.').pop().toLowerCase() === USER_SETTINGS.epubExt);
+            if (epubs.length === 0) { if (files.length > 0) alert(USER_SETTINGS.msgReviewNotEpub); return; }
+            for (const f of epubs.reverse()) await this.reviewEpub(f);
+        }
+    }
+
     class App {
         constructor() {
             this.thumbCache = new Map(); this.thumbPending = new Map();
@@ -2286,7 +2498,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             });
             this.sortManager = new SortManager(this.ui, (dId,tId,isB) => this.reorderFiles(dId,tId,isB), (iof,tId,isB) => this.handleExternalDropToItem(iof,tId,isB));
             this.epubModal = new EpubMetadataModal();
-            this.batchEpub = new BatchEpubManager(this); this.pdfBundle = new PdfBundleDialog();
+            this.batchEpub = new BatchEpubManager(this); this.pdfBundle = new PdfBundleDialog(); this.epubReview = new EpubReviewDialog();
             this.dirHandle = null; this.sourceFolderName = null; this.fileItems =[]; this.isProcessing = false; this.historyUndo =[]; this.historyRedo =[];
             this.hasFSApi = 'showDirectoryPicker' in window; if (!this.hasFSApi) console.warn(USER_SETTINGS.msgFallbackLoad);
             this.ui.changeViewMode('spread-rtl'); this.bindEvents(); this.ui.setButtonsState(false, false);
@@ -2586,7 +2798,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             this.saveHistory(); this.fileItems=nIs; this.ui.renderItems(this.fileItems); this.sortManager.init(); this.ui.showToast('自動並び替えを完了しました。');
         }
         async handleExecute() {
-            const sF=this.ui.saveFormatSelect.value; if(sF==='epub-batch'){ this.batchEpub.open('epub'); return; } if(sF==='pdf-batch'){ this.batchEpub.open('pdf'); return; }
+            const sF=this.ui.saveFormatSelect.value; if(sF==='epub-batch'){ this.batchEpub.open('epub'); return; } if(sF==='pdf-batch'){ this.batchEpub.open('pdf'); return; } if(sF==='epub-review'){ this.epubReview.open(); return; }
             if(this.fileItems.length===0)return; const pf=(this.ui.outputFilename.value.trim()).replace(/[\\/:*?"<>|]/g,'_'), bN=pf||(this.sourceFolderName?this.sourceFolderName.replace(/[\\/:*?"<>|]/g,'_'):'');
             const rM=this.ui.resizeModeSelect.value, rB=this.ui.resizeBaseSelect.value; let rOs={mode:rM,baseType:rB,baseW:0,baseH:0};
             const prepareResize=async()=>{ if(rM==='none')return true; this.ui.updateProgress(0,'サイズ計算中...'); try{ const ds=await this.fs.calculateBaseDimensions(this.fileItems,rB,(c,t)=>{this.ui.updateProgress((c/t)*100,`サイズ計算中... ${c}/${t}`);}); rOs.baseW=ds.baseW; rOs.baseH=ds.baseH; return true; }catch(e){this.ui.showToast('サイズ計算エラー',true); return false;} };
