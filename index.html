@@ -2483,7 +2483,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
         }
         async reviewFiles(files) {
             const epubs = files.filter(f => f.name.split('.').pop().toLowerCase() === USER_SETTINGS.epubExt);
-            if (epubs.length === 0) { if (files.length > 0) alert(USER_SETTINGS.msgReviewNotEpub); return; }
+            if (epubs.length === 0) { if (files.length > 0) this.result.prepend(this.el('div', 'review-note', USER_SETTINGS.msgReviewNotEpub)); return; }
             for (const f of epubs.reverse()) await this.reviewEpub(f);
         }
     }
