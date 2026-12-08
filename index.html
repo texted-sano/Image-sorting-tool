@@ -8,43 +8,65 @@
 <style>
         /* --- 共通カラー＆テーマ設定 --- */
         :root {
-            --bg-color: #1a1a1a;
-            --container-bg: #242424;
-            --text-main: #e0e0e0;
-            --text-sub: #a0a0a0;
-            --border-color: #3a3a3a;
-            --input-bg: #2a2a2a;
-            --primary-color: #4a90e2;
-            --danger-color: #cf6679;
+            --bg-color: #1b1b1b;
+            --container-bg: #2c2c2c;
+            --surface-2: #232323;
+            --head-bg: #383838;
+            --text-main: #e8e8e8;
+            --text-sub: #ababab;
+            --border-color: #3e3e3e;
+            --line-strong: #5a5a5a;
+            --input-bg: #232323;
+            --control-bg: #383838;
+            --control-hover: #454545;
+            --primary-color: #0d66d0;
+            --primary-hover: #1473e6;
+            --accent-text: #5aa9fa;
+            --danger-color: #ff8a8a;
+            --ok-color: #6fd6a8;
+            --lamp: #f0a63a;
             --btn-text: #ffffff;
-            --scroll-track: #1e1e1e;
-            --scroll-thumb: #555;
+            --scroll-track: #1b1b1b;
+            --scroll-thumb: #5a5a5a;
             --thumb-size: 150px;
+            --radius-s: 4px;
+            --radius-l: 6px;
+            --font: "Source Han Sans JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+            --font-num: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
             /* リボンUI用カラー */
-            --ribbon-bg: #2d2d2d;
-            --ribbon-border: #444444;
-            --ribbon-hover: #444444;
-            --ribbon-active: #555555;
+            --ribbon-bg: #252525;
+            --ribbon-border: #3e3e3e;
+            --ribbon-hover: #454545;
+            --ribbon-active: #5a5a5a;
         }
         body.light-mode {
-            --bg-color: #fdfdfd;
-            --container-bg: #ffffff;
-            --text-main: #333333;
-            --text-sub: #666666;
-            --border-color: #e0e0e0;
+            --bg-color: #e9e9e9;
+            --container-bg: #f5f5f5;
+            --surface-2: #ffffff;
+            --head-bg: #dcdcdc;
+            --text-main: #2c2c2c;
+            --text-sub: #5a5a5a;
+            --border-color: #d0d0d0;
+            --line-strong: #a8a8a8;
             --input-bg: #ffffff;
-            --primary-color: #007bff;
-            --danger-color: #dc3545;
-            --scroll-track: #f1f1f1;
-            --scroll-thumb: #888;
-            --ribbon-bg: #f3f2f1;
-            --ribbon-border: #e1dfdd;
-            --ribbon-hover: #e1dfdd;
-            --ribbon-active: #c8c6c4;
+            --control-bg: #ffffff;
+            --control-hover: #ececec;
+            --primary-color: #0d66d0;
+            --primary-hover: #0a58b5;
+            --accent-text: #0d66d0;
+            --danger-color: #c9252d;
+            --ok-color: #268e6c;
+            --lamp: #e68619;
+            --scroll-track: #e9e9e9;
+            --scroll-thumb: #a8a8a8;
+            --ribbon-bg: #e1e1e1;
+            --ribbon-border: #d0d0d0;
+            --ribbon-hover: #ececec;
+            --ribbon-active: #a8a8a8;
         }
 
         body {
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-family: var(--font); font-size: 13px; line-height: 1.5;
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0; padding: 0;
@@ -60,15 +82,15 @@
         }
 
         select, input[type="text"], input[type="number"], input[type="datetime-local"], textarea {
-            padding: 8px 12px; border-radius: 6px; background: var(--input-bg);
-            color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer;
+            padding: 8px 12px; border-radius: var(--radius-s); background: var(--input-bg); font-family: inherit;
+            color: var(--text-main); border: 1px solid var(--line-strong); cursor: pointer;
             font-size: 13px; transition: border-color 0.2s, box-shadow 0.2s;
         }
         select:hover, input[type="text"]:hover, input[type="number"]:hover, textarea:hover {
             border-color: var(--primary-color);
         }
         select:focus, input:focus, textarea:focus {
-            outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+            outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text);
         }
 
         .app-layout { display: flex; gap: 5px; flex: 1; overflow: hidden; margin-bottom: 5px; }
@@ -168,7 +190,7 @@
             white-space: nowrap; position: relative;
         }
         .list-item:hover { background: rgba(128, 128, 128, 0.1); }
-        .selected { border-color: var(--primary-color) !important; background-color: rgba(74, 144, 226, 0.2) !important; }
+        .selected { border-color: var(--primary-color) !important; background-color: color-mix(in srgb, var(--primary-color) 24%, transparent) !important; }
 
         .dragging { opacity: 0.4; outline: 2px dashed var(--primary-color); outline-offset: -2px; }
 
@@ -185,19 +207,25 @@
         }
         .modal-content {
             --modal-gap: 12px;
-            background: var(--container-bg); padding: 20px; border-radius: 8px; box-sizing: border-box;
+            background: var(--container-bg); padding: 20px; border-radius: var(--radius-l); border: 1px solid var(--border-color); box-sizing: border-box;
             width: calc(100vw - var(--modal-gap) * 2); max-height: calc(100vh - var(--modal-gap) * 2); overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); color: var(--text-main);
         }
         .modal-content.fill-height { height: calc(100vh - var(--modal-gap) * 2); display: flex; flex-direction: column; }
         .modal-content.fill-height > * { flex-shrink: 0; }
         .modal-content.fill-height > .modal-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 12px 0 20px; background: var(--container-bg); z-index: 1; }
-        .modal-content h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .modal-content h2 { margin: -20px -20px 16px; padding: 10px 20px; font-size: 14px; font-weight: 700; background: var(--ribbon-bg); border-bottom: 1px solid var(--border-color); border-radius: var(--radius-l) var(--radius-l) 0 0; display: flex; align-items: center; gap: 8px; }
+        .modal-content h2::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--lamp); flex-shrink: 0; }
         .modal-content label { margin-top: 10px; display: block; font-size: 13px; font-weight: bold; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
         .modal-actions button {
-            padding: 8px 16px; border: none; border-radius: 6px; font-weight: 600;
-            font-size: 13px; cursor: pointer; color: var(--btn-text); transition: 0.2s;
+            min-height: 28px; padding: 3px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); font-weight: 500; font-family: inherit;
+            font-size: 12px; cursor: pointer; background: var(--control-bg); color: var(--text-main); transition: background-color .12s, border-color .12s;
         }
+        .modal-actions button:hover:not(:disabled) { background: var(--control-hover); border-color: var(--text-sub); }
+        .modal-actions button.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--btn-text); font-weight: 700; }
+        .modal-actions button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+        .modal-actions button.danger { background: transparent; border-color: var(--danger-color); color: var(--danger-color); }
+        .modal-actions button:disabled { opacity: .45; cursor: not-allowed; }
 
         /* --- 連続EPUB保存 --- */
         .batch-epub-body { display: flex; flex-direction: column; flex: 1 0 auto; }
@@ -216,7 +244,7 @@
         .batch-note { font-size: 11px; color: var(--text-sub); margin: 6px 0 0; line-height: 1.5; }
         .batch-main { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
         .batch-drop-zone { border: 2px dashed var(--border-color); border-radius: 6px; padding: 12px; text-align: center; color: var(--text-sub); font-size: 13px; }
-        .batch-drop-zone.dragover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.1); }
+        .batch-drop-zone.dragover { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
         .batch-drop-zone button { margin-top: 8px; padding: 5px 12px; font-size: 12px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
         /* --- 下向きドロップダウン --- */
         .dropdown-select-btn { display: flex; align-items: center; gap: 4px; width: 100%; height: 24px; padding: 3px 6px; box-sizing: border-box; font-size: 11px; border-radius: 3px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; user-select: none; }
@@ -226,32 +254,42 @@
         .dropdown-select-btn::after { content: '▾'; color: var(--text-sub); }
         .dropdown-select-menu { position: fixed; display: none; z-index: 30000; background: var(--container-bg); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,0.5); padding: 4px 0; overflow-y: auto; }
         .dropdown-select-item { padding: 6px 14px; font-size: 12px; color: var(--text-main); white-space: nowrap; cursor: pointer; }
-        .dropdown-select-item:hover { background: rgba(74, 144, 226, 0.2); }
+        .dropdown-select-item:hover { background: color-mix(in srgb, var(--primary-color) 24%, transparent); }
         .dropdown-select-item.selected { color: var(--primary-color); font-weight: bold; }
 
         /* --- EPUB変更点確認 --- */
-        .review-result { flex: 1 0 auto; margin-top: 10px; font-size: 13px; line-height: 1.6; }
-        .review-book { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; }
-        .review-book > h3 { margin: 4px 0 8px; font-size: 15px; word-break: break-all; }
+        .review-result { flex: 1 0 auto; margin-top: 10px; font-size: 13px; line-height: 1.6; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-l); padding: 10px; }
+        .review-result:empty { display: none; }
+        .review-book { border: 1px solid var(--border-color); border-radius: var(--radius-s); margin-bottom: 8px; overflow: hidden; }
+        .review-book:last-child { margin-bottom: 0; }
+        .review-book > h3 { margin: 0; padding: 8px 12px; font-size: 14px; background: var(--head-bg); word-break: break-all; }
+        .review-simple .review-book > ul { background: var(--container-bg); margin: 0; padding: 8px 12px 8px 34px; border-top: 1px solid var(--border-color); }
+        .review-simple .review-book ul ul { margin: 0; padding-left: 22px; }
         .review-file { border-top: 1px dashed var(--border-color); padding: 6px 0; }
-        .review-file h4 { margin: 2px 0; font-size: 13px; font-family: monospace; word-break: break-all; }
+        .review-file:first-child { border-top: none; }
+        .review-file h4 { margin: 2px 0; font-size: 13px; font-family: var(--font-num); word-break: break-all; }
         .review-file ul { margin: 2px 0 2px; padding-left: 22px; }
-        .review-badge { display: inline-block; font-size: 11px; font-family: sans-serif; padding: 0 6px; margin-left: 8px; border-radius: 3px; border: 1px solid var(--border-color); color: var(--text-sub); }
-        .review-badge.changed { border-color: var(--primary-color); color: var(--primary-color); }
-        .review-badge.warn { border-color: #dc3545; color: #dc3545; }
-        .review-value { color: var(--primary-color); font-weight: bold; white-space: pre-wrap; word-break: break-all; }
+        .review-badge { display: inline-block; font-size: 11px; font-family: var(--font); padding: 0 6px; margin-left: 8px; border-radius: var(--radius-s); border: 1px solid var(--line-strong); color: var(--text-sub); white-space: nowrap; }
+        .review-badge.changed { border-color: var(--accent-text); color: var(--accent-text); }
+        .review-badge.warn { border-color: var(--danger-color); color: var(--danger-color); }
+        .review-value { color: var(--accent-text); font-weight: bold; white-space: pre-wrap; word-break: break-all; }
         .review-note { color: var(--text-sub); font-size: 12px; }
-        .review-book-head { display: flex; align-items: center; gap: 4px; margin: 4px 0; font-size: 15px; cursor: pointer; user-select: none; word-break: break-all; }
-        .review-book-head:hover .review-book-name { color: var(--primary-color); text-decoration: underline; }
-        .review-book-head::before { content: '▶'; font-size: 11px; width: 16px; color: var(--text-sub); flex-shrink: 0; }
+        .review-book-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--head-bg); font-size: 14px; font-weight: 700; cursor: pointer; user-select: none; }
+        .review-book-head::before { content: '▶'; font-size: 10px; width: 12px; color: var(--text-sub); flex-shrink: 0; }
         .review-book.open > .review-book-head::before { content: '▼'; }
-        .review-book-body { display: none; margin-top: 6px; }
+        .review-book-head:hover { background: var(--control-hover); }
+        .review-book-head:hover .review-book-name { color: var(--accent-text); }
+        .review-book-name { word-break: break-all; }
+        .review-book-id { font-family: var(--font-num); font-size: 12px; font-weight: normal; color: var(--text-sub); word-break: break-all; }
+        .review-book-status { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .review-book-status .review-badge { margin-left: 0; }
+        .review-book-status .review-badge.done { border-color: var(--ok-color); color: var(--ok-color); }
+        .review-book-status .review-badge.same { border-color: var(--ok-color); color: var(--ok-color); }
+        .review-book-body { display: none; padding: 4px 14px 8px; background: var(--container-bg); border-top: 1px solid var(--border-color); }
         .review-book.open > .review-book-body { display: block; }
-        .review-book-head .review-badge.done { border-color: #28a745; color: #28a745; }
-        .review-simple .review-book ul { margin: 0; padding-left: 22px; }
         .review-diff { font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
-        .review-diff.add { color: #28a745; }
-        .review-diff.del { color: #dc3545; }
+        .review-diff.add { color: var(--ok-color); }
+        .review-diff.del { color: var(--danger-color); }
         .batch-preview-wrap { flex: 1 0 auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 4px; }
         .batch-preview { width: 100%; border-collapse: collapse; font-size: 12px; }
         .batch-preview th { position: sticky; top: 0; z-index: 1; background: var(--input-bg); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
@@ -281,7 +319,7 @@
         .pdf-output-options label { padding-left: 12px; }
         .pdf-output-options label { display: inline-flex !important; align-items: center; gap: 5px; margin: 0 !important; font-size: 12px !important; font-weight: normal !important; color: var(--text-main) !important; cursor: pointer; }
         .pdf-output-options input { width: auto; margin: 0; }
-        .title-preview { font-size: 12px; background: rgba(74, 144, 226, 0.1); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 10px; margin-bottom: 6px; line-height: 1.7; word-break: break-all; }
+        .title-preview { font-size: 12px; background: color-mix(in srgb, var(--primary-color) 14%, transparent); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 10px; margin-bottom: 6px; line-height: 1.7; word-break: break-all; }
         .title-preview b { color: var(--primary-color); }
         .batch-preview tbody tr[draggable="true"] { cursor: grab; }
         .batch-preview tr.row-dragging td { opacity: 0.4; }
@@ -309,9 +347,11 @@
         }
         .ribbon-brand {
             display: flex; align-items: center; justify-content: space-between; padding: 6px 15px;
-            font-weight: 600; font-size: 15px; border-right: 1px solid var(--ribbon-border);
-            color: var(--text-main); letter-spacing: 0.5px; min-width: 80px;
+            font-weight: 700; font-size: 14px; border-right: 1px solid var(--ribbon-border); gap: 8px; white-space: nowrap;
+            color: var(--text-main); letter-spacing: 0.02em; flex-shrink: 0;
         }
+        @media (max-width: 1540px) { .ribbon-brand { padding: 6px 10px; } .brand-name { display: none; } }
+        .brand-lamp { width: 12px; height: 12px; border-radius: 2px; background: var(--lamp); flex-shrink: 0; }
         .ribbon-content { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 15px; padding: 6px 10px 4px 10px; }
         .ribbon-content::-webkit-scrollbar { height: 6px; }
         .ribbon-content::-webkit-scrollbar-track { background: transparent; }
@@ -381,6 +421,7 @@
 <body>
 <div class="container" id="app-container">
     <div class="ribbon">
+        <div class="ribbon-brand" title="画像並び替え"><span class="brand-lamp"></span><span class="brand-name">画像並び替え</span></div>
         <div class="ribbon-content" id="ribbon-content">
             <!-- グループ1: 出力・保存 -->
             <div class="ribbon-group">
@@ -582,9 +623,9 @@
             </label>
         </div>
         <div class="modal-actions">
-            <button id="epub-btn-reset" style="background: var(--border-color); margin-right: auto; color: var(--text-main);">リセット</button>
-            <button id="epub-btn-close" style="background: #6c757d;">閉じる</button>
-            <button id="epub-btn-start" style="background: var(--primary-color);">実行</button>
+            <button id="epub-btn-reset" style="margin-right: auto;">リセット</button>
+            <button id="epub-btn-close">閉じる</button>
+            <button id="epub-btn-start" class="primary">実行</button>
         </div>
     </div>
 </div>
@@ -692,9 +733,9 @@
         </div>
         <div class="modal-actions">
             <span id="batch-status" class="batch-status"></span>
-            <button id="batch-btn-clear" style="background: var(--border-color); color: var(--text-main);">一覧をクリア</button>
-            <button id="batch-btn-close" style="background: #6c757d;">閉じる</button>
-            <button id="batch-btn-start" style="background: var(--primary-color);">連続保存を開始</button>
+            <button id="batch-btn-clear">一覧をクリア</button>
+            <button id="batch-btn-close">閉じる</button>
+            <button id="batch-btn-start" class="primary">連続保存を開始</button>
         </div>
     </div>
 </div>
@@ -721,8 +762,8 @@
         </div>
         <pre id="pdf-bundle-preview" class="title-preview" style="margin-top: 10px; white-space: pre; overflow-x: auto;"></pre>
         <div class="modal-actions">
-            <button id="pdf-bundle-btn-close" style="background: #6c757d;">キャンセル</button>
-            <button id="pdf-bundle-btn-start" style="background: var(--primary-color);">保存先を選んで出力</button>
+            <button id="pdf-bundle-btn-close">キャンセル</button>
+            <button id="pdf-bundle-btn-start" class="primary">保存先を選んで出力</button>
         </div>
     </div>
 </div>
@@ -739,9 +780,9 @@
         <div id="epub-review-result" class="review-result"></div>
         <div id="epub-review-simple" class="review-result review-simple" style="display: none;"></div>
         <div class="modal-actions">
-            <button id="epub-review-btn-clear" style="background: var(--border-color); color: var(--text-main);">結果をクリア</button>
-            <button id="epub-review-btn-simple" style="background: var(--primary-color); margin-right: auto;">簡易一覧表示</button>
-            <button id="epub-review-btn-close" style="background: #6c757d;">閉じる</button>
+            <button id="epub-review-btn-clear">結果をクリア</button>
+            <button id="epub-review-btn-simple" class="primary" style="margin-right: auto;">簡易一覧表示</button>
+            <button id="epub-review-btn-close">閉じる</button>
         </div>
     </div>
 </div>
@@ -758,8 +799,8 @@
             </label>
         </div>
         <div class="modal-actions">
-            <button id="auto-sort-btn-close" style="background: #6c757d;">キャンセル</button>
-            <button id="auto-sort-btn-start" style="background: var(--primary-color);">実行</button>
+            <button id="auto-sort-btn-close">キャンセル</button>
+            <button id="auto-sort-btn-start" class="primary">実行</button>
         </div>
     </div>
 </div>
@@ -784,8 +825,8 @@
             </div>
         </div>
         <div class="modal-actions">
-            <button id="batch-crop-btn-close" style="background: #6c757d;">キャンセル</button>
-            <button id="batch-crop-btn-start" style="background: var(--primary-color);">適用</button>
+            <button id="batch-crop-btn-close">キャンセル</button>
+            <button id="batch-crop-btn-start" class="primary">適用</button>
         </div>
     </div>
 </div>
@@ -837,13 +878,13 @@
                 <li><b>PDFの一括出力:</b> 各ファイルの名前は読み込んだフォルダ名になります（フォルダ名がない場合は「出力ファイル名」）。保存先に「タイトル_サブタイトル_PDF_YYMMDD提出分」フォルダを作り、その中の「PDF」に1ページずつのPDF、「サムネイル」にサムネイル一覧PDF、「並び替え」に並び順テキストと設定(.json)を振り分けて保存します。何を出力するかはチェックボックスで選べます（既定では設定(.json)以外を出力）。「フォルダを作成する」をオフにすると、チェックした各ファイルをそのままダウンロードフォルダに保存します（従来の動作）。タイトル・サブタイトルは前回この画面で入力した値が初期値になり、日付は当日です（どちらも出力前に変更可能）。FirefoxやSafariでは同じ構成のZIPファイルになります。</li>
                 <li><b>EPUB形式で保存:</b> 固定レイアウトのEPUB3形式で出力します。右開き/左開きの設定はメタデータに書き込まれ、リーダーアプリでの見開き表示に反映されます。作品名と読みは「タイトル」「サブタイトル」「Part（語・番号・桁数・後の文字）」に分けて入力します。区切りは境目ごとに選べます（①タイトルとサブタイトルの間、②Partの前、③Partの語と番号の間。例: 「Part」＋③「.」＋番号 → Part.3）。番号が空欄ならPartは付きません。組み立てた作品名は入力欄の下で確認できます。</li>
                 <li><b>PDFの連続一括出力:</b> 「EPUB形式で連続保存」と同じ画面で、複数のフォルダをまとめてPDF化します。提出用フォルダ「タイトル_サブタイトル_PDF_YYMMDD提出分」を1つ作り、その中の「PDF」「サムネイル」「並び替え」に全冊分のファイルを振り分けて保存します。ファイル名は、タイトルとサブタイトルが空欄ならフォルダ名、指定した場合は一覧の順に番号を振った名前（例: タイトル_サブ_Part.3.pdf）になります。空の一覧にフォルダを追加すると、先頭のフォルダ名を区切りで分割して、提出用フォルダとファイル名の各欄に自動で入力します（分割できない名前の場合は入力しません）。綴じ方向・画像サイズ調整・縮小率・サムネイルの表示サイズはメイン画面の設定を使います。</li>
-                <li><b>EPUBの変更点を確認:</b> 「実行」で開く画面にEPUBファイルをドロップすると、ツールのテンプレート（epub-templates.js）と中身を比べ、まずドロップしたEPUBを1冊1行で一覧表示し、各行に「読み込み中...」→「✓ 完了」と表示します。最初は折りたたまれており、ファイル名をクリックすると中身のファイルごとの結果（テンプレートと一致／指定値あり／テンプレートと異なる）がすべて展開され、もう一度クリックすると折りたたみます。作品名・読み・著者名・出版社・ファイルID・更新日時・綴じ方向・目次など、書き出し時に指定した値が並びます。「簡易一覧表示」では、書き出し時に指定した項目だけを全EPUB分まとめて箇条書きにし、スクロールだけで全体を確認できます。各ページのXHTMLはまとめて、ページのタイトルとサイズを表示します。テンプレートの形から外れているファイルは、追加・変更された行と消えた行を表示します。画像の中身は比較しません。</li>
+                <li><b>EPUBの変更点を確認:</b> 「実行」で開く画面にEPUBファイルをドロップすると、ツールのテンプレート（epub-templates.js）と中身を比べ、まずドロップしたEPUBを1冊1行で一覧表示し、各行の右端に「読み込み中...」→「✓ 完了」と表示し、完了後はファイル名の右にファイルID、「完了」の左にテンプレートとの差異の箇所数を表示します。最初は折りたたまれており、ファイル名をクリックすると中身のファイルごとの結果（テンプレートと一致／指定値あり／テンプレートと異なる）がすべて展開され、もう一度クリックすると折りたたみます。作品名・読み・著者名・出版社・ファイルID・更新日時・綴じ方向・目次など、書き出し時に指定した値が並びます。「簡易一覧表示」では、書き出し時に指定した項目だけを全EPUB分まとめて箇条書きにし、スクロールだけで全体を確認できます。各ページのXHTMLはまとめて、ページのタイトルとサイズを表示します。テンプレートの形から外れているファイルは、追加・変更された行と消えた行を表示します。画像の中身は比較しません。</li>
                 <li><b>EPUB形式で連続保存:</b> 専用画面に複数のフォルダをまとめてドロップすると、名前順に並べて一覧表示します（行のドラッグまたは↑↓で並べ替え可能）。作品名は「タイトル」「サブタイトル」「Part」に分けて入力し、境目ごとの区切り（①②③）を選べます（読みも同様）。Part番号は開始番号から1冊ごとに増え、ファイルIDは1冊目の末尾の数字を1ずつ増やします。変更後の作品名・読み・ID・出力ファイル名を一覧で確認してから実行し、保存先フォルダを1回選ぶと全冊を書き出します。綴じ方向と画像サイズ調整はメイン画面の設定を使います。</li>
             </ul>
 
         </div>
         <div class="modal-actions" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-            <button id="manual-btn-close" style="background: var(--primary-color); padding: 10px 30px;">閉じる</button>
+            <button id="manual-btn-close" class="primary">閉じる</button>
         </div>
     </div>
 </div>
@@ -864,8 +905,8 @@
         </div>
         <div id="restore-list" style="flex: 1 0 auto; overflow-x: hidden; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); padding: 0;"></div>
         <div class="modal-actions" style="margin-top: 15px;">
-            <button id="restore-btn-close" style="background: #6c757d;">閉じる</button>
-            <button id="btn-delete-selected-cache" style="background: var(--danger-color); color: #fff;" disabled>選択をクリア</button>
+            <button id="restore-btn-close">閉じる</button>
+            <button id="btn-delete-selected-cache" class="danger" disabled>選択をクリア</button>
         </div>
     </div>
 </div>
@@ -983,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
         msgReviewCount: '{count}件', msgReviewPages: '{count}ページ', msgReviewPagesHeading: 'item/xhtml/*.xhtml（各ページ）', msgReviewImagesHeading: 'item/image/（画像）', msgReviewImageCount: '画像ファイル {count}件（内容は比較しません）',
         msgReviewSizes: 'ページサイズ', msgReviewSizeItem: '{w} × {h}（{count}ページ）', msgReviewPageTitle: 'ページのタイトル', msgReviewNcxMismatch: '目次がnavigation-documents.xhtmlと一致しません',
         msgReviewLineAdd: '追加・変更された行（{line}行目）', msgReviewLineDel: 'テンプレートから消えた行', msgReviewMoreLines: '…ほか{count}行', msgReviewLineEnding: '改行コードまたはBOMがテンプレートと異なります',
-        msgReviewLoading: '読み込み中...', msgReviewBookDone: '✓ 完了（{count}ファイル）', msgReviewBookWarn: 'テンプレートと異なる: {count}件', msgReviewSimpleOn: '簡易一覧表示', msgReviewSimpleOff: '詳細一覧に戻る', msgReviewWarnFiles: 'テンプレートと異なるファイル', msgReviewSimpleEmpty: 'EPUBをドロップすると、書き出し時に指定した項目をここに一覧表示します。',
+        msgReviewLoading: '読み込み中...', msgReviewBookDone: '✓ 完了（{count}ファイル）', msgReviewBookId: 'ID: {id}', msgReviewBookWarn: 'テンプレートとの差異 {count}箇所', msgReviewBookSame: 'テンプレートとの差異なし', msgReviewSimpleOn: '簡易一覧表示', msgReviewSimpleOff: '詳細一覧に戻る', msgReviewWarnFiles: 'テンプレートと異なるファイル', msgReviewSimpleEmpty: 'EPUBをドロップすると、書き出し時に指定した項目をここに一覧表示します。',
         reviewSimpleKeys: ['title', 'titleRuby', 'author', 'authorRuby', 'publisher', 'publisherRuby', 'bookId', 'modifiedDate', 'direction'], msgReviewFailed: '読み込みに失敗しました: {message}', msgReviewNotEpub: 'EPUBファイル（.epub）をドロップしてください。'
     };
 
@@ -2564,20 +2605,29 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
         addBook(file) {
             const book = { name: file.name, values: null, toc: null, warnings: [], done: false, error: '' }; this.books.push(book);
             const wrap = this.el('div', 'review-book'); const head = this.el('div', 'review-book-head'); head.appendChild(this.el('span', 'review-book-name', file.name));
-            const headBadge = this.badge(USER_SETTINGS.msgReviewLoading); head.appendChild(headBadge); wrap.appendChild(head);
+            const idEl = this.el('span', 'review-book-id'); head.appendChild(idEl);
+            const status = this.el('span', 'review-book-status'); const headBadge = this.badge(USER_SETTINGS.msgReviewLoading); status.appendChild(headBadge); head.appendChild(status); wrap.appendChild(head);
             const body = this.el('div', 'review-book-body'); wrap.appendChild(body); this.result.appendChild(wrap);
             head.addEventListener('click', () => wrap.classList.toggle('open'));
-            return { file, book, head, body, headBadge };
+            return { file, book, idEl, status, body, headBadge };
         }
-        async reviewEpub({ file, book, head, body, headBadge }) {
+        countDifferences(body) {
+            return [...body.querySelectorAll(':scope > .review-file')].reduce((sum, box) => {
+                const badge = box.querySelector(':scope > h4 > .review-badge'); if (!badge || !badge.classList.contains('warn')) return sum;
+                return sum + Math.max(1, box.querySelectorAll('.review-diff').length);
+            }, 0);
+        }
+        async reviewEpub({ file, book, idEl, status, body, headBadge }) {
             try {
                 const zip = await ZipReader.open(file); const tasks = this.buildTasks(zip, book);
                 for (const task of tasks) {
                     const box = await task.run(); body.appendChild(box);
                     const badge = box.querySelector('.review-badge'); if (badge && badge.classList.contains('warn')) book.warnings.push(task.label);
                 }
-                book.done = true; headBadge.className = 'review-badge done'; headBadge.textContent = this.fmt(USER_SETTINGS.msgReviewBookDone, { count: tasks.length });
-                if (book.warnings.length > 0) head.appendChild(this.badge(this.fmt(USER_SETTINGS.msgReviewBookWarn, { count: book.warnings.length }), 'warn'));
+                book.done = true; book.diffCount = this.countDifferences(body);
+                if (book.values && book.values.bookId) idEl.textContent = this.fmt(USER_SETTINGS.msgReviewBookId, { id: EpubTemplateMatcher.unescapeXml(book.values.bookId) });
+                status.insertBefore(book.diffCount > 0 ? this.badge(this.fmt(USER_SETTINGS.msgReviewBookWarn, { count: book.diffCount }), 'warn') : this.badge(USER_SETTINGS.msgReviewBookSame, 'same'), headBadge);
+                headBadge.className = 'review-badge done'; headBadge.textContent = this.fmt(USER_SETTINGS.msgReviewBookDone, { count: tasks.length });
             } catch (e) { book.error = this.fmt(USER_SETTINGS.msgReviewFailed, { message: e.message }); headBadge.className = 'review-badge warn'; headBadge.textContent = book.error; }
             this.renderSimple();
         }
