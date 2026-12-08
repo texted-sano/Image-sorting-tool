@@ -184,9 +184,11 @@
             display: none; justify-content: center; align-items: center;
         }
         .modal-content {
-            background: var(--container-bg); padding: 20px; border-radius: 8px;
-            width: 500px; max-width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.3); color: var(--text-main);
+            --modal-gap: 12px;
+            background: var(--container-bg); padding: 20px; border-radius: 8px; box-sizing: border-box;
+            width: calc(100vw - var(--modal-gap) * 2); max-height: calc(100vh - var(--modal-gap) * 2); overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); color: var(--text-main);
         }
+        .modal-content.fill-height { height: calc(100vh - var(--modal-gap) * 2); display: flex; flex-direction: column; }
         .modal-content h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
         .modal-content label { margin-top: 10px; display: block; font-size: 13px; font-weight: bold; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
@@ -196,7 +198,7 @@
         }
 
         /* --- 連続EPUB保存 --- */
-        .batch-epub-content { width: 96vw; max-width: 1600px; height: 92vh; display: flex; flex-direction: column; box-sizing: border-box; }
+        .batch-epub-content { overflow: hidden; }
         .batch-epub-body { display: flex; gap: 15px; flex: 1; min-height: 0; }
         .batch-settings { width: 380px; flex-shrink: 0; overflow-y: auto; padding-right: 6px; }
         .batch-settings fieldset { border: 1px solid var(--border-color); border-radius: 6px; margin: 0 0 10px; padding: 6px 10px 10px; }
@@ -212,7 +214,7 @@
         .batch-drop-zone.dragover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.1); }
         .batch-drop-zone button { margin-top: 8px; padding: 5px 12px; font-size: 12px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
         /* --- EPUB変更点確認 --- */
-        .review-content { width: 92vw; max-width: 1100px; height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; }
+        .review-content { overflow: hidden; }
         .review-result { flex: 1; overflow-y: auto; margin-top: 10px; font-size: 13px; line-height: 1.6; }
         .review-book { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; }
         .review-book > h3 { margin: 4px 0 8px; font-size: 15px; word-break: break-all; }
@@ -505,7 +507,7 @@
 
 <!-- EPUB出力用設定モーダル -->
 <div id="epub-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 96vw; max-width: 1280px; max-height: 92vh; overflow-y: auto; box-sizing: border-box;">
+    <div class="modal-content">
         <h2>EPUB 出力設定</h2>
         <div class="title-form">
             <fieldset><legend>作品名</legend>
@@ -566,7 +568,7 @@
 
 <!-- 連続EPUB保存用モーダル -->
 <div id="batch-epub-modal" class="modal-overlay">
-    <div class="modal-content batch-epub-content">
+    <div class="modal-content fill-height batch-epub-content">
         <h2 id="batch-heading">EPUB形式で連続保存</h2>
         <div id="batch-epub-names" class="title-form batch-names">
             <fieldset><legend>作品名</legend>
@@ -672,7 +674,7 @@
 
 <!-- PDF一括出力用モーダル -->
 <div id="pdf-bundle-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 92vw; max-width: 960px; box-sizing: border-box;">
+    <div class="modal-content">
         <h2>PDFの一括出力</h2>
         <label class="pdf-folder-toggle"><input type="checkbox" id="pdf-bundle-create-folder">フォルダを作成する</label>
         <p class="batch-note" id="pdf-bundle-mode-note"></p>
@@ -700,7 +702,7 @@
 
 <!-- EPUB変更点確認用モーダル -->
 <div id="epub-review-modal" class="modal-overlay">
-    <div class="modal-content review-content">
+    <div class="modal-content fill-height review-content">
         <h2>EPUBの変更点を確認</h2>
         <div id="epub-review-drop" class="batch-drop-zone">
             ここにEPUBファイルをドロップ（複数可）。テンプレートから変わっている箇所をファイルごとに一覧表示します。<br>
@@ -717,7 +719,7 @@
 
 <!-- 自動並び替え用モーダル -->
 <div id="auto-sort-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 400px;">
+    <div class="modal-content">
         <h2>自動並び替え</h2>
         <p style="font-size:12px; color:var(--text-sub);">改行やスペース区切りで指定した文字列順にグループ化します。</p>
         <textarea id="auto-sort-text" rows="10" style="width:100%; box-sizing:border-box; font-family:monospace;"></textarea>
@@ -735,7 +737,7 @@
 
 <!-- 一括トリミング用モーダル -->
 <div id="batch-crop-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 400px;">
+    <div class="modal-content">
         <h2>一括トリミング</h2>
         <p style="font-size:12px; color:var(--text-sub);">選択した画像に対し、指定サイズの中央トリミングを適用します。</p>
         <div style="margin-bottom: 15px;">
@@ -761,7 +763,7 @@
 
 <!-- マニュアル用モーダル -->
 <div id="manual-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 90%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="modal-content fill-height">
         <h2>使い方と仕様マニュアル</h2>
         <div style="overflow-y: auto; padding-right: 15px; font-size: 14px; line-height: 1.7; flex: 1;">
 
@@ -819,7 +821,7 @@
 
 <!-- キャッシュ復元用モーダル -->
 <div id="restore-modal" class="modal-overlay">
-    <div class="modal-content" style="width: 500px; max-height: 80vh; display: flex; flex-direction: column;">
+    <div class="modal-content fill-height">
         <h2>保存された並び順の復元</h2>
         <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
             <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-main);">
