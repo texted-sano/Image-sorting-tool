@@ -131,6 +131,9 @@
         .thumb-item.spread-split { outline: 3px solid #43a047; outline-offset: -3px; z-index: 3; }
         .thumb-item.drop-left, .thumb-item.drop-right { z-index: 5; }
         #spread-warn-count { font-weight: bold; font-size: 11px; margin-left: 8px; color: #43a047; }
+        #size-warn-btn { display: none; margin-left: 8px; padding: 1px 8px; font-size: 11px; font-weight: bold; font-family: inherit; color: #ff9800; background: transparent; border: 1px solid #ff9800; border-radius: var(--radius-s); cursor: pointer; }
+        #size-warn-btn:hover { background: color-mix(in srgb, #ff9800 18%, transparent); }
+        .thumb-item .size-badge { position: absolute; top: -5px; right: -5px; background: #ff9800; color: #000; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; pointer-events: none; z-index: 4; }
         .thumb-item .toc-badge {
             position: absolute; top: -5px; left: -5px; background: #ffc107; color: #000;
             font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px;
@@ -253,6 +256,18 @@
         .dropdown-select-item { padding: 6px 14px; font-size: 12px; color: var(--text-main); white-space: nowrap; cursor: pointer; }
         .dropdown-select-item:hover { background: color-mix(in srgb, var(--primary-color) 24%, transparent); }
         .dropdown-select-item.selected { color: var(--primary-color); font-weight: bold; }
+
+        /* --- サイズ違いの画像 --- */
+        .size-crop-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
+        .modal-content .size-crop-toolbar label { display: flex; align-items: center; gap: 6px; margin: 0; }
+        .size-crop-list { flex: 1 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; align-content: start; }
+        .size-crop-card { border: 1px solid var(--border-color); border-radius: var(--radius-l); padding: 10px; background: var(--bg-color); font-size: 12px; }
+        .size-crop-card.off .size-crop-frame { display: none; }
+        .modal-content .size-crop-card label { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; font-size: 12px; word-break: break-all; }
+        .size-crop-stage { display: flex; justify-content: center; margin-bottom: 6px; }
+        .size-crop-view { position: relative; overflow: hidden; line-height: 0; }
+        .size-crop-view img { display: block; max-width: 100%; max-height: 320px; user-select: none; pointer-events: none; }
+        .size-crop-frame { position: absolute; box-sizing: border-box; border: 2px solid #ff9800; box-shadow: 0 0 0 9999px rgba(0,0,0,0.55); cursor: move; touch-action: none; }
 
         /* --- EPUB変更点確認 --- */
         .review-result { flex: 1 0 auto; margin-top: 10px; font-size: 13px; line-height: 1.6; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-l); padding: 10px; }
@@ -540,7 +555,7 @@
     <!-- メインエリア（サムネイル一覧とサイドバー） -->
     <div class="app-layout">
         <div class="main-area">
-            <div class="area-title">サムネイル一覧 <span id="current-folder-name" style="font-weight:normal; font-size:11px; margin-left:8px;"></span><span id="spread-warn-count"></span></div>
+            <div class="area-title">サムネイル一覧 <span id="current-folder-name" style="font-weight:normal; font-size:11px; margin-left:8px;"></span><span id="spread-warn-count"></span><button type="button" id="size-warn-btn"></button></div>
             <div id="empty-message" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: calc(100% - 30px); color: var(--text-sub); cursor: pointer; user-select: none;">
                 <div style="font-size: 14px; font-weight: bold;">クリックしてフォルダを選択</div>
                 <div style="font-size: 12px; margin-top: 5px;">またはファイル/フォルダをドロップ</div>
@@ -827,6 +842,24 @@
     </div>
 </div>
 
+<!-- サイズ違いの画像用モーダル -->
+<div id="size-crop-modal" class="modal-overlay">
+    <div class="modal-content fill-height">
+        <h2>サイズの違う画像があります</h2>
+        <p id="size-crop-message" style="font-size:12px; color:var(--text-sub); margin:0 0 10px;"></p>
+        <div class="size-crop-toolbar">
+            <label>基準サイズ<select id="size-crop-base"></select></label>
+            <label><input type="checkbox" id="size-crop-all" style="width: auto; margin: 0;">すべて選択</label>
+        </div>
+        <div id="size-crop-list" class="size-crop-list"></div>
+        <div class="modal-actions">
+            <button id="size-crop-btn-cancel">キャンセル</button>
+            <button id="size-crop-btn-skip">このまま保存へ進む</button>
+            <button id="size-crop-btn-apply" class="primary"></button>
+        </div>
+    </div>
+</div>
+
 <!-- マニュアル用モーダル -->
 <div id="manual-modal" class="modal-overlay">
     <div class="modal-content fill-height">
@@ -855,6 +888,7 @@
             <ul style="padding-left: 20px; margin-top: 5px;">
                 <li><b>画像エディタ:</b> サムネイルをダブルクリックし、画像編集をクリックすると画像エディタが開きます。</li>
                 <li><b>一括トリミング:</b> 一覧から複数の画像を選択し、「一括トリミング」ボタンを押すことで、指定したサイズの中央トリミングをすべての画像に一括で適用できます。</li>
+                <li><b>サイズ違いの警告:</b> 取り込んだ画像の中で最も枚数の多いサイズを基準とし、サイズの違う画像があると一覧の上部に警告を表示します（該当画像にはオレンジ色でサイズを表示）。警告を押すと対象の画像だけが並び、枠をドラッグして残す範囲を決め、その場で基準サイズにトリミングできます。「EPUB形式で保存」の実行時にも表示され、連続保存では一覧の「サイズ違い」列から同じ操作ができます。</li>
                 <li><b>並び順保存:</b> 現在のファイル名の並び順と目次情報を <code>.txt</code> で出力し、同時にキャッシュにも保存します。復元ボタンからいつでも呼び出せます。</li>
                 <li><b>設定保存:</b> UIの状態（表示モード、サムネイルサイズ等）やEPUBのメタデータを <code>.json</code> で保存します。以前のバージョンで保存した <code>.json</code> も読み込めます。作品名が「タイトル サブタイトル Part.N」のように既定の区切り（半角/全角スペース、_、-、・）で区切られていれば、自動で分割して入力欄に入ります（分割すると作品名が変わってしまう場合は、分割せずタイトル欄にそのまま入ります）。</li>
                 <li><b>入力内容の自動保存:</b> EPUB出力設定と連続保存画面の入力内容はブラウザに保存され、次回起動時に復元されます。ファイルIDと更新日時は巻ごとに異なるため復元せず、ファイルID欄に「前回: ○○」と前回の値を表示します。更新日時には、画面を開いた時刻を「時」単位で切り上げた値（例: 13:37 → 14:00）が自動で入ります。</li>
@@ -996,6 +1030,12 @@ document.addEventListener('DOMContentLoaded', () => {
         msgConfirmReplace: '現在の編集内容を破棄して、新しいフォルダを読み込みますか？', msgNoImages: '❌ 画像がありません。',
         historyLimit: 50, themeStorageKey: 'image_sorting_theme',
         msgSpreadSplit: '見開きの相方「{name}」が別の見開きにあります', spreadOkSuffix: '_ok', msgSpreadSplitCount: '⚠ 泣き別れの可能性 {count}組',
+        msgSizeWarn: '⚠ サイズ違い {count}枚（基準 {size}）', msgSizeWarnTitle: 'クリックすると、サイズの違う画像を確認してトリミングできます', msgSizeLabel: '{w} × {h}', msgSizeOption: '{size}（{count}枚）',
+        msgSizeIntro: '基準サイズと違う画像が{count}枚あります。サイズが混ざったEPUBは、リーダーによって見開きの中央が重なることがあります。枠をドラッグすると残す範囲を調整できます。',
+        msgSizeCard: '{page}枚目: {name}', msgSizeChange: '{from} → {to}', msgSizeTrimV: '上下を計{px}px切り落とし', msgSizeTrimH: '左右を計{px}px切り落とし', msgSizeTrimNone: '切り落としなし（縮小・拡大のみ）', msgSizeUpscale: '基準より小さいため拡大されます',
+        msgSizeApply: '選択した{count}枚をトリミング', msgSizeApplyNext: '選択した{count}枚をトリミングして保存へ進む', msgSizeProgress: 'トリミング中... {current}/{total}', msgSizeDone: '{count}枚を {size} にトリミングしました。', msgSizeFailed: 'トリミングに失敗しました: {message}',
+        msgBatchSizeButton: '⚠ {count}枚を確認', msgBatchSizeConfirm: 'サイズの違う画像を含むフォルダがあります。このまま保存しますか？\n（キャンセルすると、一覧の「サイズ違い」からトリミングできます）\n{list}',
+        sizeMeasureConcurrency: 8, sizeCropQuality: 0.95, sizeRatioDigits: 3,
         msgInvalidEpub: 'EPUBファイルを読み込めませんでした。', msgUnsupportedZip: 'このEPUBの圧縮形式には対応していません。',
         msgEpubNoImages: 'EPUB内に画像が見つかりません（画像を含めずに出力したEPUBは読み込めません）。', msgEpubImported: 'EPUBの作品情報と綴じ方向を引き継ぎました。',
         batchSeparators: [{ key: 'space', label: '半角スペース', value: ' ' }, { key: 'zspace', label: '全角スペース', value: '　' }, { key: 'underscore', label: '_（アンダーバー）', value: '_' }, { key: 'hyphen', label: '-（ハイフン）', value: '-' }, { key: 'dot', label: '・（中黒）', value: '・' }, { key: 'period', label: '.（ドット）', value: '.' }, { key: 'none', label: 'なし', value: '' }],
@@ -1025,6 +1065,132 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const { ZipDocument, EpubGenerator } = EPUB_BUILDER;
+
+    class ImageSizeChecker {
+        constructor() { this.cache = new WeakMap(); }
+        static label(size) { return USER_SETTINGS.msgSizeLabel.replace('{w}', size.w).replace('{h}', size.h); }
+        static key(size) { return `${size.w}x${size.h}`; }
+        sizeOf(item) { return this.cache.get(item.editedBlob || item.handle) || null; }
+
+        // MEASURE
+        async measure(item) {
+            const source = item.editedBlob || item.handle; if (this.cache.has(source)) return;
+            const url = URL.createObjectURL(item.editedBlob || await item.handle.getFile());
+            try {
+                const img = new Image();
+                await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+                this.cache.set(source, { w: img.naturalWidth, h: img.naturalHeight });
+            } finally { URL.revokeObjectURL(url); }
+        }
+        async measureAll(items) {
+            const queue = [...items];
+            const worker = async () => { while (queue.length > 0) { const item = queue.shift(); try { await this.measure(item); } catch (e) { console.warn(item.name, e); } } };
+            await Promise.all(Array.from({ length: USER_SETTINGS.sizeMeasureConcurrency }, worker));
+        }
+
+        // COMPARE
+        summarize(items, baseKey = null) {
+            const groups = new Map();
+            items.forEach(item => {
+                const size = this.sizeOf(item); if (!size) return;
+                const key = ImageSizeChecker.key(size); if (!groups.has(key)) groups.set(key, { ...size, key, count: 0 }); groups.get(key).count++;
+            });
+            const sizes = [...groups.values()].sort((a, b) => b.count - a.count || a.w * a.h - b.w * b.h);
+            const base = sizes.find(s => s.key === baseKey) || sizes[0] || null;
+            const mismatched = items.filter(item => { const size = this.sizeOf(item); return size && ImageSizeChecker.key(size) !== base.key; });
+            return { sizes, base, mismatched };
+        }
+        differsAfterResize(items, resizeMode) {
+            const { sizes } = this.summarize(items); if (sizes.length < 2 || resizeMode.startsWith('pad-white')) return false;
+            return resizeMode === 'none' || new Set(sizes.map(s => (s.w / s.h).toFixed(USER_SETTINGS.sizeRatioDigits))).size > 1;
+        }
+
+        // CROP
+        static cropRect(size, target, position) {
+            const ratio = target.w / target.h; let w = size.w, h = size.h;
+            if (size.w / size.h > ratio) w = Math.min(size.w, Math.round(size.h * ratio)); else h = Math.min(size.h, Math.round(size.w / ratio));
+            return { x: Math.round((size.w - w) * position), y: Math.round((size.h - h) * position), w, h };
+        }
+        async cropTo(item, rect, target) {
+            const bmp = await createImageBitmap(item.editedBlob || await item.handle.getFile());
+            const cvs = new OffscreenCanvas(target.w, target.h); const ctx = cvs.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, target.w, target.h);
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, rect.x, rect.y, rect.w, rect.h, 0, 0, target.w, target.h);
+            const prev = item.editState || { rotate: 0, flipH: false, flipV: false, crop: null }; const base = prev.crop || { x: 0, y: 0, w: bmp.width, h: bmp.height };
+            const sx = base.w / bmp.width, sy = base.h / bmp.height; bmp.close();
+            const blob = await cvs.convertToBlob({ type: 'image/jpeg', quality: USER_SETTINGS.sizeCropQuality });
+            item.editState = { ...prev, crop: { x: base.x + rect.x * sx, y: base.y + rect.y * sy, w: rect.w * sx, h: rect.h * sy } }; item.editedBlob = blob;
+            this.cache.set(blob, { w: target.w, h: target.h });
+        }
+    }
+
+    class SizeCropDialog {
+        constructor(checker, createThumbnailUrl) {
+            const byId = (id) => document.getElementById(id);
+            this.checker = checker; this.createThumbnailUrl = createThumbnailUrl; this.cards = []; this.urls = []; this.renderId = 0;
+            this.overlay = byId('size-crop-modal'); this.message = byId('size-crop-message'); this.baseSelect = byId('size-crop-base'); this.checkAll = byId('size-crop-all'); this.list = byId('size-crop-list');
+            this.btnSkip = byId('size-crop-btn-skip'); this.btnApply = byId('size-crop-btn-apply');
+            this.baseSelect.addEventListener('change', () => this.render(this.baseSelect.value));
+            this.checkAll.addEventListener('change', () => { this.cards.forEach(c => { c.check.checked = this.checkAll.checked; }); this.updateSelection(); });
+            byId('size-crop-btn-cancel').addEventListener('click', () => this.finish({ action: 'cancel' }));
+            this.btnSkip.addEventListener('click', () => this.finish({ action: 'skip' }));
+            this.btnApply.addEventListener('click', () => this.finish({ action: 'crop', target: this.target, jobs: this.cards.filter(c => c.check.checked).map(c => ({ item: c.item, rect: c.rect })) }));
+        }
+
+        open(items, isSaving) {
+            this.items = items; this.isSaving = isSaving; this.btnSkip.style.display = isSaving ? '' : 'none';
+            this.render(null); this.overlay.style.display = 'flex';
+            return new Promise(resolve => { this.resolveFunc = resolve; });
+        }
+        finish(result) { this.overlay.style.display = 'none'; this.clearCards(); this.resolveFunc(result); }
+        clearCards() { this.renderId++; this.urls.forEach(u => URL.revokeObjectURL(u)); this.urls = []; this.cards = []; this.list.replaceChildren(); }
+
+        // RENDER
+        render(baseKey) {
+            this.clearCards(); const { sizes, base, mismatched } = this.checker.summarize(this.items, baseKey); this.target = base;
+            this.baseSelect.replaceChildren(...sizes.map(s => new Option(USER_SETTINGS.msgSizeOption.replace('{size}', ImageSizeChecker.label(s)).replace('{count}', s.count), s.key))); this.baseSelect.value = base.key;
+            this.message.textContent = USER_SETTINGS.msgSizeIntro.replace('{count}', mismatched.length);
+            this.cards = mismatched.map(item => this.createCard(item)); this.list.replaceChildren(...this.cards.map(c => c.el));
+            this.updateSelection(); this.loadPreviews(this.renderId);
+        }
+        createCard(item) {
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+            const size = this.checker.sizeOf(item), target = this.target;
+            const card = { item, size, el: el('div', 'size-crop-card'), check: el('input'), img: el('img'), frame: el('div', 'size-crop-frame'), rect: ImageSizeChecker.cropRect(size, target, 0.5) };
+            card.check.type = 'checkbox'; card.check.checked = true; card.check.style.cssText = 'width: auto; margin: 2px 0 0;'; card.check.addEventListener('change', () => this.updateSelection());
+            const label = el('label'); label.append(card.check, el('span', '', USER_SETTINGS.msgSizeCard.replace('{page}', this.items.indexOf(item) + 1).replace('{name}', () => item.name)));
+            const stage = el('div', 'size-crop-stage'), view = el('div', 'size-crop-view'); view.append(card.img, card.frame); stage.appendChild(view); card.frame.style.display = 'none';
+            const trimH = size.w - card.rect.w, trimV = size.h - card.rect.h;
+            const trim = trimV > 0 ? USER_SETTINGS.msgSizeTrimV.replace('{px}', trimV) : trimH > 0 ? USER_SETTINGS.msgSizeTrimH.replace('{px}', trimH) : USER_SETTINGS.msgSizeTrimNone;
+            card.el.append(label, stage, el('div', '', USER_SETTINGS.msgSizeChange.replace('{from}', ImageSizeChecker.label(size)).replace('{to}', ImageSizeChecker.label(target))), el('div', 'review-note', trim));
+            if (card.rect.w < target.w || card.rect.h < target.h) card.el.appendChild(el('div', 'review-note', USER_SETTINGS.msgSizeUpscale));
+            this.bindFrameDrag(card); return card;
+        }
+        async loadPreviews(renderId) {
+            for (const card of this.cards) {
+                const url = await this.createThumbnailUrl(card.item.editedBlob || await card.item.handle.getFile());
+                if (renderId !== this.renderId) { URL.revokeObjectURL(url); return; }
+                this.urls.push(url); card.img.onload = () => { card.frame.style.display = ''; this.placeFrame(card); }; card.img.src = url;
+            }
+        }
+        placeFrame(card) {
+            const { rect, size, frame } = card; const pct = (v, total) => `${v / total * 100}%`;
+            frame.style.left = pct(rect.x, size.w); frame.style.top = pct(rect.y, size.h); frame.style.width = pct(rect.w, size.w); frame.style.height = pct(rect.h, size.h);
+        }
+        bindFrameDrag(card) {
+            let start = null; const clamp = (v, max) => Math.round(Math.max(0, Math.min(max, v)));
+            card.frame.addEventListener('pointerdown', (e) => { e.preventDefault(); card.frame.setPointerCapture(e.pointerId); start = { x: e.clientX, y: e.clientY, rect: card.rect }; });
+            card.frame.addEventListener('pointermove', (e) => {
+                if (!start) return; const scale = card.size.w / card.img.clientWidth, { rect } = start;
+                card.rect = { ...rect, x: clamp(rect.x + (e.clientX - start.x) * scale, card.size.w - rect.w), y: clamp(rect.y + (e.clientY - start.y) * scale, card.size.h - rect.h) }; this.placeFrame(card);
+            });
+            ['pointerup', 'pointercancel'].forEach(type => card.frame.addEventListener(type, () => { start = null; }));
+        }
+        updateSelection() {
+            const count = this.cards.filter(c => c.check.checked).length; this.cards.forEach(c => c.el.classList.toggle('off', !c.check.checked));
+            this.checkAll.checked = count > 0 && count === this.cards.length; this.btnApply.disabled = count === 0;
+            this.btnApply.textContent = (this.isSaving ? USER_SETTINGS.msgSizeApplyNext : USER_SETTINGS.msgSizeApply).replace('{count}', count);
+        }
+    }
 
     class SpreadPairDetector {
         static rawBaseName(name) { const i = name.lastIndexOf('.'); return i > 0 ? name.substring(0, i) : name; }
@@ -1107,7 +1273,7 @@ document.addEventListener('DOMContentLoaded', () => {
             this.btnReset = document.getElementById('btn-reset'); this.btnSetToc = document.getElementById('btn-set-toc');
             this.btnAddBlank = document.getElementById('btn-add-blank'); this.btnDelete = document.getElementById('btn-delete');
             this.btnBatchCrop = document.getElementById('btn-batch-crop'); this.btnAutoSort = document.getElementById('btn-auto-sort');
-            this.currentFolderName = document.getElementById('current-folder-name'); this.spreadWarnCount = document.getElementById('spread-warn-count');
+            this.currentFolderName = document.getElementById('current-folder-name'); this.spreadWarnCount = document.getElementById('spread-warn-count'); this.sizeWarnBtn = document.getElementById('size-warn-btn'); this.sizeWarnBtn.title = USER_SETTINGS.msgSizeWarnTitle; this.onItemsRendered = null;
             this.btnExportOrder = document.getElementById('btn-export-order'); this.btnExportSettings = document.getElementById('btn-export-settings');
             this.btnRestoreOrder = document.getElementById('btn-restore-order');
             this.restoreModal = document.getElementById('restore-modal'); this.restoreBtnClose = document.getElementById('restore-btn-close');
@@ -1244,7 +1410,21 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             for (const [id, els] of this.itemEls) { if (!liveIds.has(id)) { this.thumbObserver.unobserve(els.img); this.itemEls.delete(id); } }
             this.mainGrid.replaceChildren(fMain); this.sidebarList.replaceChildren(fSide); this.adjustGridWidth();
-            this.lastItems = fileItems; this.updateSpreadWarnings(fileItems);
+            this.lastItems = fileItems; this.updateSpreadWarnings(fileItems); if (this.onItemsRendered) this.onItemsRendered(fileItems);
+        }
+
+        // SIZE WARNINGS
+        updateSizeWarnings(fileItems, { base, mismatched }, sizeOf) {
+            const targets = new Set(mismatched);
+            fileItems.forEach(item => {
+                const els = this.itemEls.get(item.id); if (!els) return;
+                let badge = els.thumb.querySelector('.size-badge');
+                if (!targets.has(item)) { if (badge) badge.remove(); return; }
+                if (!badge) { badge = document.createElement('div'); badge.className = 'size-badge'; els.thumb.appendChild(badge); }
+                badge.textContent = ImageSizeChecker.label(sizeOf(item));
+            });
+            this.sizeWarnBtn.style.display = mismatched.length > 0 ? 'inline-block' : 'none';
+            if (mismatched.length > 0) this.sizeWarnBtn.textContent = USER_SETTINGS.msgSizeWarn.replace('{count}', mismatched.length).replace('{size}', ImageSizeChecker.label(base));
         }
 
         setButtonsState(isProcessing, hasFiles) {
@@ -1260,7 +1440,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         clear() {
-            this.mainGrid.innerHTML = ''; this.sidebarList.innerHTML = ''; this.resetThumbnails(); this.lastItems = null; this.spreadWarnCount.textContent = ''; this.currentLoadSession = null; this.updateProgress(0, ''); this.setButtonsState(false, false);
+            this.mainGrid.innerHTML = ''; this.sidebarList.innerHTML = ''; this.resetThumbnails(); this.lastItems = null; this.spreadWarnCount.textContent = ''; if (this.onItemsRendered) this.onItemsRendered([]); this.currentLoadSession = null; this.updateProgress(0, ''); this.setButtonsState(false, false);
             if (this.currentFolderName) this.currentFolderName.textContent = ''; this.emptyMessage.style.display = 'flex'; this.mainGrid.style.display = 'none';
         }
 
@@ -2160,6 +2340,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
                     this.setStatus(loading);
                     let items = await src.load((c, t) => this.setStatus(`${loading} ${USER_SETTINGS.msgExpandingPdf.replace('{current}', c).replace('{total}', t)}`));
                     const savedOrder = this.findSavedOrder(src.name); if (savedOrder) items = await this.app.buildOrderFromText(items, savedOrder);
+                    await this.app.sizeChecker.measureAll(items);
                     this.folders.push({ name: src.name, items, orderApplied: !!savedOrder });
                 }
                 this.folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -2184,7 +2365,15 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             if (btn.dataset.act === 'up' && i > 0) [f[i - 1], f[i]] = [f[i], f[i - 1]];
             else if (btn.dataset.act === 'down' && i < f.length - 1) [f[i + 1], f[i]] = [f[i], f[i + 1]];
             else if (btn.dataset.act === 'remove') f.splice(i, 1);
+            else if (btn.dataset.act === 'size') { this.cropFolder(f[i]); return; }
             this.renderPreview();
+        }
+        async cropFolder(folder) {
+            const result = await this.app.sizeCropDialog.open(folder.items, false); if (result.action !== 'crop') return;
+            this.isRunning = true; this.renderPreview();
+            try { await this.app.runSizeCrop(result, (text) => this.setStatus(text)); this.setStatus(''); }
+            catch (e) { console.error(e); this.setStatus(USER_SETTINGS.msgSizeFailed.replace('{message}', e.message), true); }
+            finally { this.isRunning = false; this.renderPreview(); }
         }
 
         // NAMING RULES
@@ -2247,10 +2436,10 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             const thead = document.createElement('thead'); const hr = document.createElement('tr');
             const isPdf = this.mode === 'pdf'; if (isPdf) this.updatePdfTree(plan);
             const afterCols = isPdf ? [['PDF', 'after'], ['サムネイル', 'after'], ['並び替え', 'after']] : [['作品名', 'after'], ['作品名（読み）', 'after'], ['ファイルID', 'after'], ['出力ファイル名', 'after']];
-            [['順', ''], ['並べ替え', ''], ['フォルダ名（元）', ''], ['画像数', ''], ['泣き別れ', ''], ...afterCols]
+            [['順', ''], ['並べ替え', ''], ['フォルダ名（元）', ''], ['画像数', ''], ['泣き別れ', ''], ['サイズ違い', ''], ...afterCols]
                 .forEach(([label, cls]) => { const th = document.createElement('th'); th.textContent = label; if (cls) th.className = cls; hr.appendChild(th); });
             thead.appendChild(hr); const tbody = document.createElement('tbody');
-            if (plan.length === 0) { const tr = document.createElement('tr'); const td = cell(tr, USER_SETTINGS.msgBatchEmpty, 'muted'); td.colSpan = 5 + afterCols.length; tbody.appendChild(tr); }
+            if (plan.length === 0) { const tr = document.createElement('tr'); const td = cell(tr, USER_SETTINGS.msgBatchEmpty, 'muted'); td.colSpan = 6 + afterCols.length; tbody.appendChild(tr); }
             plan.forEach((p, i) => {
                 const tr = document.createElement('tr'); tr.dataset.index = i; tr.draggable = !this.isRunning; if (p.errors.length > 0) { tr.className = 'has-error'; tr.title = p.errors.join('\n'); }
                 cell(tr, String(i + 1));
@@ -2263,6 +2452,8 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
                 if (p.errors.length > 0) { const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = '⚠ ' + p.errors.join(' / '); nameTd.appendChild(sub); }
                 cell(tr, String(p.folder.items.length));
                 if (p.splits === null) cell(tr, '-', 'muted'); else if (p.splits > 0) cell(tr, `⚠ ${p.splits}組`, 'warn'); else cell(tr, '0', 'muted');
+                const sizeCount = this.app.sizeChecker.summarize(p.folder.items).mismatched.length; const sizeTd = cell(tr, sizeCount > 0 ? '' : '0', sizeCount > 0 ? 'warn' : 'muted');
+                if (sizeCount > 0) { const b = document.createElement('button'); b.className = 'row-btn'; b.dataset.act = 'size'; b.dataset.index = i; b.textContent = USER_SETTINGS.msgBatchSizeButton.replace('{count}', sizeCount); b.disabled = this.isRunning; sizeTd.appendChild(b); }
                 if (isPdf) {
                     const out = this.pdfOutputs.read(); const named = (on, text) => on ? cell(tr, text, 'after') : cell(tr, USER_SETTINGS.msgNotOutput, 'muted');
                     named(out.pdf, p.names.pdf); named(out.thumb, p.names.thumb); named(out.order || out.settings, [out.order ? p.names.order : '', out.settings ? p.names.settings : ''].filter(Boolean).join('\n'));
@@ -2340,6 +2531,8 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
                 const existing = []; for (const p of plan) { try { await outDir.getFileHandle(p.fileName); existing.push(p.fileName); } catch (e) {} }
                 if (existing.length > 0 && !confirm(USER_SETTINGS.msgBatchOverwrite.replace('{files}', existing.join('\n')))) return;
             }
+            const mixed = plan.filter(p => this.app.sizeChecker.differsAfterResize(p.folder.items, this.app.ui.resizeModeSelect.value)).map(p => p.folder.name);
+            if (mixed.length > 0 && !confirm(USER_SETTINGS.msgBatchSizeConfirm.replace('{list}', () => mixed.join('\n')))) return;
             const ui = this.app.ui; const v = this.inputs; const viewMode = ui.viewModeSelect.value, rM = ui.resizeModeSelect.value, rB = ui.resizeBaseSelect.value;
             this.isRunning = true; this.renderPreview(); this.app.setProcessingState(true);
             const restorePicker = outDir ? this.redirectSavePicker(outDir) : () => {};
@@ -2664,7 +2857,8 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
                 this.saveHistory(); item.editedBlob = blob; this.ui.renderItems(this.fileItems); this.ui.showToast('画像の編集を適用しました。');
             });
             this.sortManager = new SortManager(this.ui, (dId,tId,isB) => this.reorderFiles(dId,tId,isB), (iof,tId,isB) => this.handleExternalDropToItem(iof,tId,isB));
-            this.epubModal = new EpubMetadataModal();
+            this.epubModal = new EpubMetadataModal(); this.sizeChecker = new ImageSizeChecker(); this.sizeCropDialog = new SizeCropDialog(this.sizeChecker, (file) => this.createThumbnailUrl(file));
+            this.ui.onItemsRendered = (items) => this.refreshSizeWarnings(items); this.ui.sizeWarnBtn.addEventListener('click', () => { if (!this.isProcessing) this.reviewImageSizes(false); });
             this.batchEpub = new BatchEpubManager(this); this.pdfBundle = new PdfBundleDialog(); this.epubReview = new EpubReviewDialog();
             this.dirHandle = null; this.sourceFolderName = null; this.fileItems =[]; this.isProcessing = false; this.historyUndo =[]; this.historyRedo =[];
             this.hasFSApi = 'showDirectoryPicker' in window; if (!this.hasFSApi) console.warn(USER_SETTINGS.msgFallbackLoad);
@@ -2688,6 +2882,29 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
         }
         isOverlayOpen() { return Array.from(document.querySelectorAll('.modal-overlay, .lightbox-overlay')).some(el => el.style.display === 'flex'); }
         setProcessingState(isP) { this.isProcessing=isP; this.ui.setButtonsState(isP, this.fileItems.length>0); if(!isP) this.updateHistoryButtons(); }
+        // IMAGE SIZE CHECK
+        async refreshSizeWarnings(items) {
+            await this.sizeChecker.measureAll(items); if (items !== this.fileItems && items.length > 0) return;
+            this.ui.updateSizeWarnings(items, this.sizeChecker.summarize(items), (item) => this.sizeChecker.sizeOf(item));
+        }
+        async runSizeCrop({ jobs, target }, onProgress) {
+            for (let i = 0; i < jobs.length; i++) {
+                onProgress(USER_SETTINGS.msgSizeProgress.replace('{current}', i + 1).replace('{total}', jobs.length), i / jobs.length);
+                await this.sizeChecker.cropTo(jobs[i].item, jobs[i].rect, target);
+            }
+            this.ui.showToast(USER_SETTINGS.msgSizeDone.replace('{count}', jobs.length).replace('{size}', ImageSizeChecker.label(target)));
+        }
+        async reviewImageSizes(isSaving) {
+            const result = await this.sizeCropDialog.open(this.fileItems, isSaving); if (result.action !== 'crop') return result.action === 'skip';
+            this.setProcessingState(true); this.saveHistory();
+            try { await this.runSizeCrop(result, (text, ratio) => this.ui.updateProgress(ratio * 100, text)); return true; }
+            catch (e) { console.error(e); this.ui.showToast(USER_SETTINGS.msgSizeFailed.replace('{message}', e.message), true); return false; }
+            finally { this.ui.renderItems(this.fileItems); this.sortManager.init(); this.setProcessingState(false); this.ui.updateProgress(0, ''); }
+        }
+        async confirmImageSizes() {
+            await this.sizeChecker.measureAll(this.fileItems);
+            return this.sizeChecker.differsAfterResize(this.fileItems, this.ui.resizeModeSelect.value) ? this.reviewImageSizes(true) : true;
+        }
         // THUMBNAIL CACHE
         getCachedImageUrl(item) { const c = this.thumbCache.get(item.id); return c && c.source === (item.editedBlob || null) ? c.url : null; }
         async getImageUrl(id) {
@@ -2971,6 +3188,7 @@ async saveMergedAsPDF(pairs, q, onP, baseN, rOpts=null, vMode='spread-ltr', useP
             const prepareResize=async()=>{ if(rM==='none')return true; this.ui.updateProgress(0,'サイズ計算中...'); try{ const ds=await this.fs.calculateBaseDimensions(this.fileItems,rB,(c,t)=>{this.ui.updateProgress((c/t)*100,`サイズ計算中... ${c}/${t}`);}); rOs.baseW=ds.baseW; rOs.baseH=ds.baseH; return true; }catch(e){this.ui.showToast('サイズ計算エラー',true); return false;} };
             const isSourceFolder=async(dh)=>{ if(this.dirHandle&&await dh.isSameEntry(this.dirHandle)){ this.ui.showToast(USER_SETTINGS.msgSameFolder,true); return true; } return false; };
             if(sF==='epub'){
+                if(!await this.confirmImageSizes())return;
                 let m; try{m=await this.epubModal.show(pf);}catch(e){return;} this.setProcessingState(true);
                 try {
                     if(!await prepareResize())return;
